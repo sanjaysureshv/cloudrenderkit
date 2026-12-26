@@ -77,7 +77,7 @@ cloudrenderkit pack scene.blend -o scene_kaggle.zip \
   --frame-start 1 --frame-end 1800 --chunks 2 \
   --audio soundtrack.wav --target-lufs -14 --pack
 ```
-*(There is **no duration limit** — pass whatever `--frame-start` and `--frame-end` your scene has, from a 10 s test to a full multi-minute animation.)*
+*(There is **no duration limit** — pass whatever `--frame-start` and `--frame-end` your scene has, or **omit** `--frame-start`/`--frame-end`/`--fps`/`--width`/`--height`/`--samples` and CloudRenderKit auto-reads them from your `.blend` whenever Blender is installed.)*
 
 **Three.js / HyperFrames (`comp/`):**
 ```bash

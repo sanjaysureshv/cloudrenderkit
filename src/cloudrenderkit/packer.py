@@ -460,6 +460,24 @@ def _write_deterministic_zip_file(zf: zipfile.ZipFile, arcname: str, disk_path: 
         shutil.copyfileobj(src, dst, length=1024 * 1024)
 
 
+def _pick_int(explicit: int | None, detected: object, default: int, *, min_value: int = 1) -> int:
+    if explicit is not None:
+        return explicit
+    if isinstance(detected, (int, float)) and not isinstance(detected, bool):
+        val = int(round(detected))
+        if val >= min_value:
+            return val
+    return default
+
+
+def _pick_float(explicit: float | None, detected: object, default: float) -> float:
+    if explicit is not None:
+        return explicit
+    if isinstance(detected, (int, float)) and not isinstance(detected, bool) and float(detected) > 0:
+        return float(detected)
+    return default
+
+
 def pack_job(
     source: Path,
     output_zip: Path,
@@ -469,14 +487,14 @@ def pack_job(
     kind: str | None = None,
     engine: str | None = None,
     device: str = "AUTO",
-    samples: int | None = 64,
-    width: int = 1920,
-    height: int = 1080,
-    scale_percent: int = 100,
-    fps: float = 30.0,
-    frame_start: int = 1,
-    frame_end: int = 120,
-    frame_step: int = 1,
+    samples: int | None = None,
+    width: int | None = None,
+    height: int | None = None,
+    scale_percent: int | None = None,
+    fps: float | None = None,
+    frame_start: int | None = None,
+    frame_end: int | None = None,
+    frame_step: int | None = None,
     chunk_count: int = 2,
     audio_path: Path | None = None,
     target_lufs: float = -14.0,
@@ -494,6 +512,8 @@ def pack_job(
     output_zip = output_zip.resolve()
     resolved_kind = kind or detect_input_kind(source)
     warnings: list[str] = []
+    bpy_scene: dict[str, Any] = {}
+    scene_auto_detected = False
     if resolved_kind == "blender" and source.is_dir():
         blend_files = sorted(source.glob("*.blend"))
         if not blend_files:
@@ -566,7 +586,23 @@ def pack_job(
             if resolved_engine not in ("CYCLES", "EEVEE_NEXT"):
                 resolved_engine = "EEVEE_NEXT" if "EEVEE" in str(resolved_engine).upper() else "CYCLES"
             resolved_device = device
-            resolved_samples = samples
+            resolved_samples = _pick_int(samples, bpy_scene.get("samples"), 64, min_value=1)
+            omitted_scene_fields = [
+                label
+                for label, val in (
+                    ("--frame-start", frame_start),
+                    ("--frame-end", frame_end),
+                )
+                if val is None
+            ]
+            if bpy_scene:
+                scene_auto_detected = True
+            elif omitted_scene_fields:
+                warnings.append(
+                    f"Blender not available locally to auto-read {', '.join(omitted_scene_fields)} "
+                    "from the .blend file; defaulted to frames 1-120 @ 30 fps (1920x1080, 64 samples). "
+                    "Pass --frame-start/--frame-end explicitly or run `cloudrenderkit validate` inside Colab/Kaggle."
+                )
             requirements: dict[str, Any] = {
                 "blender_version": metadata.get("blender_version") or "4.3.0",
                 "node_version": None,
@@ -691,11 +727,24 @@ def pack_job(
                 AssetRecord(path=arcname, size_bytes=size, sha256=sha256_file(disk_path))
             )
 
+        resolved_width = _pick_int(width, bpy_scene.get("width"), 1920, min_value=1)
+        resolved_height = _pick_int(height, bpy_scene.get("height"), 1080, min_value=1)
+        resolved_scale = _pick_int(scale_percent, bpy_scene.get("scale_percent"), 100, min_value=1)
+        resolved_fps = _pick_float(fps, bpy_scene.get("fps"), 30.0)
+        resolved_frame_start = _pick_int(frame_start, bpy_scene.get("frame_start"), 1, min_value=0)
+        resolved_frame_end = _pick_int(
+            frame_end,
+            bpy_scene.get("frame_end"),
+            max(120, resolved_frame_start),
+            min_value=0,
+        )
+        resolved_frame_step = _pick_int(frame_step, bpy_scene.get("frame_step"), 1, min_value=1)
+
         chunk_plan = plan_chunks(
-            frame_start=frame_start,
-            frame_end=frame_end,
+            frame_start=resolved_frame_start,
+            frame_end=resolved_frame_end,
             chunk_count=chunk_count,
-            frame_step=frame_step,
+            frame_step=resolved_frame_step,
         )
         job_id = make_job_id(scene_name, seed=assets[0].sha256 if assets else scene_name)
         manifest = JobManifest(
@@ -710,12 +759,16 @@ def pack_job(
                 engine=resolved_engine,
                 device=resolved_device,
                 samples=resolved_samples,
-                resolution=Resolution(width=width, height=height, scale_percent=scale_percent),
-                fps=fps,
-                frame_start=frame_start,
-                frame_end=frame_end,
-                frame_step=frame_step,
-                output_pattern=choose_output_pattern(frame_end),
+                resolution=Resolution(
+                    width=resolved_width,
+                    height=resolved_height,
+                    scale_percent=resolved_scale,
+                ),
+                fps=resolved_fps,
+                frame_start=resolved_frame_start,
+                frame_end=resolved_frame_end,
+                frame_step=resolved_frame_step,
+                output_pattern=choose_output_pattern(resolved_frame_end),
                 color_management=color_mgmt,
                 packed_verified=packed_verified,
                 warnings=warnings,
@@ -730,6 +783,7 @@ def pack_job(
                 "source_os": platform.system(),
                 "notes": notes or "",
                 **({"entry_symbol": entry_symbol} if entry_symbol else {}),
+                **({"scene_auto_detected": True} if scene_auto_detected else {}),
             },
         )
         validate_manifest_dict(manifest.to_dict())

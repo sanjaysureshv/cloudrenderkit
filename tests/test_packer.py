@@ -286,6 +286,56 @@ class TestPacker(unittest.TestCase):
             self.assertEqual(resolved_dir, shallow.resolve())
             self.assertEqual(manifest.job_id, "shallow-job-0001")
 
+    def test_pack_blend_auto_detects_scene_settings_when_omitted(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            blend = tmp_path / "auto_scene.blend"
+            blend.write_bytes(b"BLENDER-v403" + b"\x00" * 64)
+            fake_report = {
+                "ok": True,
+                "blender_version": "4.3.0",
+                "unpacked_files": [],
+                "missing_files": [],
+                "scene": {
+                    "name": "MainScene",
+                    "engine": "CYCLES",
+                    "width": 1280,
+                    "height": 720,
+                    "scale_percent": 50,
+                    "fps": 24.0,
+                    "frame_start": 10,
+                    "frame_end": 250,
+                    "frame_step": 2,
+                    "samples": 48,
+                },
+            }
+            out_auto = tmp_path / "auto.zip"
+            with mock.patch("cloudrenderkit.packer.run_blender_pack_check", return_value=fake_report):
+                res_auto = pack_job(blend, out_auto, chunk_count=2)
+            s = res_auto.manifest.scene
+            self.assertEqual((s.frame_start, s.frame_end, s.frame_step), (10, 250, 2))
+            self.assertEqual((s.resolution.width, s.resolution.height, s.resolution.scale_percent), (1280, 720, 50))
+            self.assertEqual(s.fps, 24.0)
+            self.assertEqual(s.samples, 48)
+            self.assertTrue(res_auto.manifest.metadata.get("scene_auto_detected"))
+
+            # Explicit CLI overrides still win
+            out_override = tmp_path / "override.zip"
+            with mock.patch("cloudrenderkit.packer.run_blender_pack_check", return_value=fake_report):
+                res_ov = pack_job(blend, out_override, frame_start=1, frame_end=30, samples=16, chunk_count=1)
+            self.assertEqual((res_ov.manifest.scene.frame_start, res_ov.manifest.scene.frame_end), (1, 30))
+            self.assertEqual(res_ov.manifest.scene.samples, 16)
+            self.assertEqual(res_ov.manifest.scene.fps, 24.0)
+
+            # Without Blender, emits clear warning about defaulting to 1-120
+            out_nob = tmp_path / "noblender.zip"
+            with mock.patch("cloudrenderkit.packer.run_blender_pack_check", return_value=None):
+                res_nb = pack_job(blend, out_nob, chunk_count=1)
+            self.assertEqual((res_nb.manifest.scene.frame_start, res_nb.manifest.scene.frame_end), (1, 120))
+            self.assertTrue(any("defaulted to frames 1-120" in w for w in res_nb.warnings))
+
 
 if __name__ == "__main__":
     unittest.main()
