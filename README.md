@@ -155,9 +155,33 @@ cloudrenderkit stitch frames --job scene_kaggle.zip -o final.mp4 --probe
 
 ---
 
-## AI Coding Agents
+## Supported Agents
 
-Drop [`skills/cloudrenderkit/SKILL.md`](skills/cloudrenderkit/SKILL.md) into your coding agent's skills directory (Antigravity, Claude Code, Codex, Cursor, etc.) so it automatically follows all engine flags, `--dry-run` safety, and cloud GPU guardrails.
+Works with **any CLI coding agent** — if it reads `SKILL.md` or runs terminal commands, it works with CloudRenderKit.  
+Drop [`skills/cloudrenderkit/SKILL.md`](skills/cloudrenderkit/SKILL.md) ([direct download](https://sanjaysureshv.github.io/cloudrenderkit/site/assets/SKILL.md)) into your agent's skills directory so it automatically follows all engine flags, `--dry-run` safety, and cloud GPU guardrails.
+
+<p>
+  <img src="https://img.shields.io/badge/Antigravity-0d0d0d?style=flat-square&logoColor=white" alt="Antigravity" />
+  <img src="https://img.shields.io/badge/Claude%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Claude Code" />
+  <img src="https://img.shields.io/badge/Codex-0d0d0d?style=flat-square&logoColor=white" alt="Codex" />
+  <img src="https://img.shields.io/badge/Cursor-0d0d0d?style=flat-square&logoColor=white" alt="Cursor" />
+  <img src="https://img.shields.io/badge/GitHub%20Copilot-0d0d0d?style=flat-square&logoColor=white" alt="GitHub Copilot" />
+  <img src="https://img.shields.io/badge/Gemini%20CLI-0d0d0d?style=flat-square&logoColor=white" alt="Gemini CLI" />
+  <img src="https://img.shields.io/badge/OpenCode-0d0d0d?style=flat-square&logoColor=white" alt="OpenCode" />
+  <img src="https://img.shields.io/badge/Cline-0d0d0d?style=flat-square&logoColor=white" alt="Cline" />
+  <img src="https://img.shields.io/badge/Roo%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Roo Code" />
+  <img src="https://img.shields.io/badge/Continue-0d0d0d?style=flat-square&logoColor=white" alt="Continue" />
+  <img src="https://img.shields.io/badge/Windsurf-0d0d0d?style=flat-square&logoColor=white" alt="Windsurf" />
+  <img src="https://img.shields.io/badge/Goose-0d0d0d?style=flat-square&logoColor=white" alt="Goose" />
+  <img src="https://img.shields.io/badge/Aider-0d0d0d?style=flat-square&logoColor=white" alt="Aider" />
+  <img src="https://img.shields.io/badge/Devin-0d0d0d?style=flat-square&logoColor=white" alt="Devin" />
+  <img src="https://img.shields.io/badge/Amp-0d0d0d?style=flat-square&logoColor=white" alt="Amp" />
+  <img src="https://img.shields.io/badge/Kiro-0d0d0d?style=flat-square&logoColor=white" alt="Kiro" />
+  <img src="https://img.shields.io/badge/Kilo%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Kilo Code" />
+  <img src="https://img.shields.io/badge/Qwen%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Qwen Code" />
+  <img src="https://img.shields.io/badge/Qoder-0d0d0d?style=flat-square&logoColor=white" alt="Qoder" />
+  <img src="https://img.shields.io/badge/%2B%20any%20CLI%20agent-1a1a1a?style=flat-square&logoColor=white" alt="any CLI agent" />
+</p>
 
 ---
 
