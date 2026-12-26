@@ -321,6 +321,12 @@ def cmd_stitch(args: argparse.Namespace) -> int:
         print(" ", " ".join(res.command))
         return 0
     print(f"Stitched MP4: {res.output_mp4}")
+    if res.loudnorm_stats:
+        in_i = res.loudnorm_stats.get("input_i")
+        in_tp = res.loudnorm_stats.get("input_tp")
+        print(
+            f"  Audio loudnorm: input={in_i} LUFS (tp={in_tp} dB) -> target={target_lufs:.1f} LUFS"
+        )
     for w in res.warnings:
         print(f"  WARN: {w}")
     if res.probe_report:

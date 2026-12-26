@@ -15,6 +15,7 @@ import argparse
 import os
 import struct
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -81,14 +82,26 @@ def _refresh_cycles_devices(cprefs: object) -> None:
         cprefs.get_devices()
 
 
+NON_RT_GPU_TOKENS = ("P100", "P40", "P4", "V100", "K80", "K40", "M60", "M40", "GTX 10", "GTX 9")
+
+
+def _is_non_rt_gpu(name: str) -> bool:
+    upper = name.upper()
+    return any(tok in upper for tok in NON_RT_GPU_TOKENS)
+
+
 def _configure_cycles_denoising(scene: bpy.types.Scene, backend: str) -> None:
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.use_denoising = True
+    if hasattr(scene.cycles, "denoising_use_gpu"):
+        scene.cycles.denoising_use_gpu = backend != "CPU"
     if hasattr(scene.cycles, "denoiser"):
         denoiser_prop = scene.cycles.bl_rna.properties.get("denoiser")
         available = {item.identifier for item in denoiser_prop.enum_items} if denoiser_prop else set()
         current = getattr(scene.cycles, "denoiser", "")
-        if backend != "OPTIX" and current == "OPTIX":
+        if backend == "OPTIX" and (not available or "OPTIX" in available):
+            scene.cycles.denoiser = "OPTIX"
+        elif backend != "OPTIX" and current == "OPTIX":
             if not available or "OPENIMAGEDENOISE" in available:
                 scene.cycles.denoiser = "OPENIMAGEDENOISE"
                 print(
@@ -102,6 +115,16 @@ def _configure_cycles_denoising(scene: bpy.types.Scene, backend: str) -> None:
         available_passes = {item.identifier for item in passes_prop.enum_items} if passes_prop else set()
         if not available_passes or "RGB_ALBEDO_NORMAL" in available_passes:
             scene.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    if hasattr(scene.render, "use_persistent_data"):
+        scene.render.use_persistent_data = True
+    active_denoiser = getattr(scene.cycles, "denoiser", "unknown")
+    gpu_denoise = getattr(scene.cycles, "denoising_use_gpu", None)
+    print(
+        f"[cloudrenderkit] Cycles denoiser={active_denoiser} "
+        f"denoising_use_gpu={gpu_denoise} "
+        f"adaptive_sampling={scene.cycles.use_adaptive_sampling} "
+        f"persistent_data={getattr(scene.render, 'use_persistent_data', None)}"
+    )
 
 
 def _configure_cycles_device(scene: bpy.types.Scene, requested: str, allow_cpu: bool = False) -> str:
@@ -127,8 +150,9 @@ def _configure_cycles_device(scene: bpy.types.Scene, requested: str, allow_cpu: 
         print("[cloudrenderkit] Using Cycles CPU (explicitly requested).")
         return "CPU"
 
-    # Prefer CUDA first when user asks for CUDA/AUTO on cloud GPUs (works on both T4 & P100).
-    candidates = ["CUDA", "OPTIX", "HIP", "METAL"] if req == "AUTO" else [req]
+    # On AUTO, prefer OPTIX on RT-capable GPUs (T4/L4/RTX/A100) for fast RT path-tracing + GPU denoising,
+    # and skip OPTIX on known non-RT GPUs (P100/V100/K80/Pascal) so CUDA is selected cleanly.
+    candidates = ["OPTIX", "CUDA", "HIP", "METAL"] if req == "AUTO" else [req]
     for backend in candidates:
         try:
             cprefs.compute_device_type = backend
@@ -137,6 +161,9 @@ def _configure_cycles_device(scene: bpy.types.Scene, requested: str, allow_cpu: 
             for dev in cprefs.devices:
                 dev.use = dev.type == backend
             enabled = [dev.name for dev in cprefs.devices if dev.use]
+            if req == "AUTO" and backend == "OPTIX" and enabled and any(_is_non_rt_gpu(n) for n in enabled):
+                print(f"[cloudrenderkit] Skipping OPTIX on non-RT GPU(s) {enabled}; preferring CUDA.")
+                continue
             if enabled:
                 scene.cycles.device = "GPU"
                 _configure_cycles_denoising(scene, backend)
@@ -243,7 +270,15 @@ def main() -> int:
     scene.render.use_overwrite = True
     scene.render.use_placeholder = False
 
+    blender_ver = getattr(bpy.app, "version_string", "unknown")
+    print(
+        f"[cloudrenderkit] Blender {blender_ver} | engine={scene.render.engine} | "
+        f"res={args.width}x{args.height} ({args.scale}%) | fps={args.fps:g} | "
+        f"frames={args.frame_start}-{args.frame_end} (step {args.frame_step})"
+    )
+
     frames = list(range(args.frame_start, args.frame_end + 1, args.frame_step))
+    total_frames = len(frames)
     last_frame = frames[-1]
     rendered = 0
     skipped = 0
@@ -254,14 +289,20 @@ def main() -> int:
             continue
         if target.exists():
             target.unlink(missing_ok=True)
+        t_frame = time.perf_counter()
         scene.frame_set(frame)
         scene.render.filepath = str(target)
         bpy.ops.render.render(write_still=True)
+        dt = time.perf_counter() - t_frame
         rendered += 1
-        if rendered % 10 == 0 or frame == last_frame:
-            print(f"[cloudrenderkit] progress frame={frame} rendered={rendered} skipped={skipped}")
+        if rendered <= 2 or rendered % 10 == 0 or frame == last_frame:
+            print(
+                f"[cloudrenderkit] progress frame={frame} rendered={rendered}/{total_frames} "
+                f"skipped={skipped} dt={dt:.2f}s",
+                flush=True,
+            )
 
-    print(f"[cloudrenderkit] chunk complete: rendered={rendered} skipped={skipped}")
+    print(f"[cloudrenderkit] chunk complete: rendered={rendered} skipped={skipped}", flush=True)
     return 0
 
 

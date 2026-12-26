@@ -175,6 +175,102 @@ class TestGpuGuardrails(unittest.TestCase):
             self.assertIn("__NV_PRIME_RENDER_OFFLOAD", text)
             self.assertIn("run_hyperframes_with_nvenc_fallback", text)
 
+    def test_render_chunk_enables_gpu_denoising_persistent_data_and_optix_auto(self) -> None:
+        import importlib.util
+        import sys
+        import types
+
+        def _make_fake_bpy(device_list: list[tuple[str, str]]):
+            fake_bpy = types.ModuleType("bpy")
+
+            class _Dev:
+                def __init__(self, name: str, dev_type: str) -> None:
+                    self.name = name
+                    self.type = dev_type
+                    self.use = False
+
+            class _Prefs:
+                def __init__(self) -> None:
+                    self.compute_device_type = "NONE"
+                    self.devices = [_Dev(n, t) for n, t in device_list]
+
+                def refresh_devices(self) -> None:
+                    pass
+
+            prefs = _Prefs()
+            addon = types.SimpleNamespace(preferences=prefs)
+            fake_bpy.context = types.SimpleNamespace(
+                preferences=types.SimpleNamespace(addons={"cycles": addon})
+            )
+            fake_bpy.types = types.SimpleNamespace(Scene=object)
+            return fake_bpy, prefs
+
+        def _load_render_chunk(fake_bpy):
+            script = REPO_ROOT / "src" / "cloudrenderkit" / "blender_scripts" / "render_chunk.py"
+            spec = importlib.util.spec_from_file_location("crk_render_chunk_test", script)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            with mock.patch.dict(sys.modules, {"bpy": fake_bpy}):
+                spec.loader.exec_module(mod)
+            return mod
+
+        def _make_scene():
+            cycles = types.SimpleNamespace(
+                device="CPU",
+                use_adaptive_sampling=False,
+                use_denoising=False,
+                denoising_use_gpu=False,
+                denoiser="OPENIMAGEDENOISE",
+                denoising_input_passes="RGB",
+                bl_rna=types.SimpleNamespace(
+                    properties={
+                        "denoiser": types.SimpleNamespace(
+                            enum_items=[
+                                types.SimpleNamespace(identifier="OPTIX"),
+                                types.SimpleNamespace(identifier="OPENIMAGEDENOISE"),
+                            ]
+                        ),
+                        "denoising_input_passes": types.SimpleNamespace(
+                            enum_items=[types.SimpleNamespace(identifier="RGB_ALBEDO_NORMAL")]
+                        ),
+                    }
+                ),
+            )
+            render = types.SimpleNamespace(engine="CYCLES", use_persistent_data=False)
+            return types.SimpleNamespace(cycles=cycles, render=render)
+
+        # Tesla T4 with AUTO -> selects OPTIX, GPU denoising, persistent data
+        t4_bpy, t4_prefs = _make_fake_bpy([("Tesla T4", "OPTIX"), ("Tesla T4", "CUDA")])
+        rc_t4 = _load_render_chunk(t4_bpy)
+        scene_t4 = _make_scene()
+        with mock.patch.dict(sys.modules, {"bpy": t4_bpy}):
+            picked = rc_t4._configure_cycles_device(scene_t4, "AUTO")
+        self.assertEqual(picked, "OPTIX")
+        self.assertEqual(scene_t4.cycles.device, "GPU")
+        self.assertEqual(scene_t4.cycles.denoiser, "OPTIX")
+        self.assertTrue(scene_t4.cycles.denoising_use_gpu)
+        self.assertTrue(scene_t4.render.use_persistent_data)
+        self.assertEqual([d.type for d in t4_prefs.devices if d.use], ["OPTIX"])
+
+        # Tesla P100 with AUTO -> skips OPTIX, selects CUDA + GPU OIDN
+        p100_bpy, p100_prefs = _make_fake_bpy([("Tesla P100-PCIE-16GB", "OPTIX"), ("Tesla P100-PCIE-16GB", "CUDA")])
+        rc_p100 = _load_render_chunk(p100_bpy)
+        scene_p100 = _make_scene()
+        with mock.patch.dict(sys.modules, {"bpy": p100_bpy}):
+            picked_p100 = rc_p100._configure_cycles_device(scene_p100, "AUTO")
+        self.assertEqual(picked_p100, "CUDA")
+        self.assertEqual(scene_p100.cycles.denoiser, "OPENIMAGEDENOISE")
+        self.assertTrue(scene_p100.cycles.denoising_use_gpu)
+        self.assertTrue(scene_p100.render.use_persistent_data)
+        self.assertEqual([d.type for d in p100_prefs.devices if d.use], ["CUDA"])
+
+        # Explicit CPU -> denoising_use_gpu stays False
+        scene_cpu = _make_scene()
+        with mock.patch.dict(sys.modules, {"bpy": t4_bpy}):
+            picked_cpu = rc_t4._configure_cycles_device(scene_cpu, "CPU")
+        self.assertEqual(picked_cpu, "CPU")
+        self.assertFalse(scene_cpu.cycles.denoising_use_gpu)
+
 
 if __name__ == "__main__":
     unittest.main()
