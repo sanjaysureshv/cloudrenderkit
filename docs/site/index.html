@@ -589,7 +589,7 @@
     td { color: var(--muted); }
     td strong { color: var(--text); }
 
-    /* Supported Agents pill chips (matching user reference) */
+    /* Supported Agents clickable logo pills (matching user reference) */
     .agent-bar {
       display: flex;
       flex-wrap: wrap;
@@ -598,27 +598,35 @@
     }
     .agent-chip {
       font-family: var(--mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 500;
-      padding: 6px 12px;
-      background: #080808;
-      border: 1px solid #242424;
-      color: #d4d4d8;
+      padding: 5px 11px;
+      background: #0d1117;
+      border: 1px solid #262c36;
+      color: #e6edf3;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      border-radius: 5px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: border-color 0.12s ease, background 0.12s ease;
     }
-    .agent-chip .adot {
-      width: 6px;
-      height: 6px;
-      background: var(--accent);
-      display: inline-block;
-      border-radius: 1px;
+    .agent-chip:hover {
+      border-color: var(--accent);
+      background: #161b22;
+      color: #ffffff;
+    }
+    .agent-chip img {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: block;
+      flex-shrink: 0;
     }
     .agent-chip.muted {
       color: var(--dim);
       border-style: dashed;
+      background: #080808;
     }
     .skill-row {
       display: flex;
@@ -781,26 +789,42 @@
         <div class="eyebrow" style="margin-bottom: 8px;">SUPPORTED AGENTS</div>
         <p class="section-desc" style="margin-bottom: 12px;">Works with <strong>any CLI coding agent</strong> — if it reads <code class="inline">SKILL.md</code> or runs terminal commands, it works with cloudrenderkit.</p>
         <div class="agent-bar">
-          <span class="agent-chip"><span class="adot"></span>Antigravity</span>
-          <span class="agent-chip"><span class="adot"></span>Claude Code</span>
-          <span class="agent-chip"><span class="adot"></span>Codex</span>
-          <span class="agent-chip"><span class="adot"></span>Cursor</span>
-          <span class="agent-chip"><span class="adot"></span>GitHub Copilot</span>
-          <span class="agent-chip"><span class="adot"></span>Gemini CLI</span>
-          <span class="agent-chip"><span class="adot"></span>OpenCode</span>
-          <span class="agent-chip"><span class="adot"></span>Cline</span>
-          <span class="agent-chip"><span class="adot"></span>Roo Code</span>
-          <span class="agent-chip"><span class="adot"></span>Continue</span>
-          <span class="agent-chip"><span class="adot"></span>Windsurf</span>
-          <span class="agent-chip"><span class="adot"></span>Goose</span>
-          <span class="agent-chip"><span class="adot"></span>Aider</span>
-          <span class="agent-chip"><span class="adot"></span>Devin</span>
-          <span class="agent-chip"><span class="adot"></span>Amp</span>
-          <span class="agent-chip"><span class="adot"></span>Kiro</span>
-          <span class="agent-chip"><span class="adot"></span>Kilo Code</span>
-          <span class="agent-chip"><span class="adot"></span>Qwen Code</span>
-          <span class="agent-chip"><span class="adot"></span>Qoder</span>
-          <span class="agent-chip muted">+ any CLI agent</span>
+          <a class="agent-chip" href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=anthropic.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Claude Code</a>
+          <a class="agent-chip" href="https://github.com/openai/codex" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=openai.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />OpenAI Codex</a>
+          <a class="agent-chip" href="https://cursor.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=cursor.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Cursor</a>
+          <a class="agent-chip" href="https://github.com/features/copilot" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=github.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />GitHub Copilot</a>
+          <a class="agent-chip" href="https://kilo.ai" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=kilo.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Kilo Code</a>
+          <a class="agent-chip" href="https://github.com/badlogic/pi-mono" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=github.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />pi</a>
+          <a class="agent-chip" href="https://cline.bot" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=cline.bot&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Cline</a>
+          <a class="agent-chip" href="https://windsurf.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=windsurf.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Windsurf</a>
+          <a class="agent-chip" href="https://devin.ai" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=devin.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Devin</a>
+          <a class="agent-chip" href="https://antigravity.google" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=antigravity.google&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Antigravity CLI / IDE</a>
+          <a class="agent-chip" href="https://github.com/All-Hands-AI/OpenHands" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=all-hands.dev&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />OpenHands</a>
+          <a class="agent-chip" href="https://opencode.ai" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=opencode.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />OpenCode</a>
+          <a class="agent-chip" href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=hermes-agent.org&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Hermes Agent</a>
+          <a class="agent-chip" href="https://roocode.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=roocode.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Roo Code</a>
+          <a class="agent-chip" href="https://aider.chat" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=aider.chat&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Aider</a>
+          <a class="agent-chip" href="https://jules.google" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=jules.google&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Google Jules</a>
+          <a class="agent-chip" href="https://zed.dev" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=zed.dev&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Zed</a>
+          <a class="agent-chip" href="https://github.com/block/goose" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=block.xyz&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Goose</a>
+          <a class="agent-chip" href="https://ampcode.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=ampcode.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Amp</a>
+          <a class="agent-chip" href="https://replit.com/ai" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=replit.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Replit Agent</a>
+          <a class="agent-chip" href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Gemini CLI</a>
+          <a class="agent-chip" href="https://github.com/usestrix/strix" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=strix.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Strix</a>
+          <a class="agent-chip" href="https://github.com/openclaw/openclaw" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=openclaw.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />OpenClaw</a>
+          <a class="agent-chip" href="https://www.jetbrains.com/junie/" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=jetbrains.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />JetBrains Junie</a>
+          <a class="agent-chip" href="https://kiro.dev" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=kiro.dev&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />AWS Kiro</a>
+          <a class="agent-chip" href="https://www.augmentcode.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=augmentcode.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Augment Code</a>
+          <a class="agent-chip" href="https://github.com/Factory-AI/factory" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=factory.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Factory AI Droid</a>
+          <a class="agent-chip" href="https://zencoder.ai" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=zencoder.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Zencoder</a>
+          <a class="agent-chip" href="https://www.codegpt.co" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=codegpt.co&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />CodeGPT</a>
+          <a class="agent-chip" href="https://www.tabnine.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=tabnine.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Tabnine</a>
+          <a class="agent-chip" href="https://www.continue.dev" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=continue.dev&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Continue</a>
+          <a class="agent-chip" href="https://github.com/QwenLM/qwen-code" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=qwen.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Qwen Code</a>
+          <a class="agent-chip" href="https://github.com/mistralai/mistral-vibe" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=mistral.ai&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Mistral Vibe</a>
+          <a class="agent-chip" href="https://www.codebuff.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=codebuff.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Codebuff</a>
+          <a class="agent-chip" href="https://qoder.com" target="_blank" rel="noreferrer"><img src="https://www.google.com/s2/favicons?domain=qoder.com&sz=32" width="14" height="14" loading="lazy" alt="" onerror="this.style.display='none'" />Qoder</a>
+          <a class="agent-chip muted" href="./assets/SKILL.md" download="SKILL.md">+ any CLI agent</a>
         </div>
         <div class="skill-row">
           <div>

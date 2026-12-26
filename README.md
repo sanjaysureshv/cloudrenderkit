@@ -161,26 +161,42 @@ Works with **any CLI coding agent** — if it reads `SKILL.md` or runs terminal 
 Drop [`skills/cloudrenderkit/SKILL.md`](skills/cloudrenderkit/SKILL.md) ([direct download](https://sanjaysureshv.github.io/cloudrenderkit/site/assets/SKILL.md)) into your agent's skills directory so it automatically follows all engine flags, `--dry-run` safety, and cloud GPU guardrails.
 
 <p>
-  <img src="https://img.shields.io/badge/Antigravity-0d0d0d?style=flat-square&logoColor=white" alt="Antigravity" />
-  <img src="https://img.shields.io/badge/Claude%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Claude Code" />
-  <img src="https://img.shields.io/badge/Codex-0d0d0d?style=flat-square&logoColor=white" alt="Codex" />
-  <img src="https://img.shields.io/badge/Cursor-0d0d0d?style=flat-square&logoColor=white" alt="Cursor" />
-  <img src="https://img.shields.io/badge/GitHub%20Copilot-0d0d0d?style=flat-square&logoColor=white" alt="GitHub Copilot" />
-  <img src="https://img.shields.io/badge/Gemini%20CLI-0d0d0d?style=flat-square&logoColor=white" alt="Gemini CLI" />
-  <img src="https://img.shields.io/badge/OpenCode-0d0d0d?style=flat-square&logoColor=white" alt="OpenCode" />
-  <img src="https://img.shields.io/badge/Cline-0d0d0d?style=flat-square&logoColor=white" alt="Cline" />
-  <img src="https://img.shields.io/badge/Roo%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Roo Code" />
-  <img src="https://img.shields.io/badge/Continue-0d0d0d?style=flat-square&logoColor=white" alt="Continue" />
-  <img src="https://img.shields.io/badge/Windsurf-0d0d0d?style=flat-square&logoColor=white" alt="Windsurf" />
-  <img src="https://img.shields.io/badge/Goose-0d0d0d?style=flat-square&logoColor=white" alt="Goose" />
-  <img src="https://img.shields.io/badge/Aider-0d0d0d?style=flat-square&logoColor=white" alt="Aider" />
-  <img src="https://img.shields.io/badge/Devin-0d0d0d?style=flat-square&logoColor=white" alt="Devin" />
-  <img src="https://img.shields.io/badge/Amp-0d0d0d?style=flat-square&logoColor=white" alt="Amp" />
-  <img src="https://img.shields.io/badge/Kiro-0d0d0d?style=flat-square&logoColor=white" alt="Kiro" />
-  <img src="https://img.shields.io/badge/Kilo%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Kilo Code" />
-  <img src="https://img.shields.io/badge/Qwen%20Code-0d0d0d?style=flat-square&logoColor=white" alt="Qwen Code" />
-  <img src="https://img.shields.io/badge/Qoder-0d0d0d?style=flat-square&logoColor=white" alt="Qoder" />
-  <img src="https://img.shields.io/badge/%2B%20any%20CLI%20agent-1a1a1a?style=flat-square&logoColor=white" alt="any CLI agent" />
+  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/Claude%20Code-0d1117?style=flat&logo=claude&logoColor=white" alt="Claude Code" /></a>
+  <a href="https://github.com/openai/codex"><img src="https://img.shields.io/badge/OpenAI%20Codex-0d1117?style=flat&logo=openai&logoColor=white" alt="OpenAI Codex" /></a>
+  <a href="https://cursor.com"><img src="https://img.shields.io/badge/Cursor-0d1117?style=flat&logo=cursor&logoColor=white" alt="Cursor" /></a>
+  <a href="https://github.com/features/copilot"><img src="https://img.shields.io/badge/GitHub%20Copilot-0d1117?style=flat&logo=githubcopilot&logoColor=white" alt="GitHub Copilot" /></a>
+  <a href="https://kilo.ai"><img src="https://img.shields.io/badge/Kilo%20Code-0d1117?style=flat&logo=visualstudiocode&logoColor=white" alt="Kilo Code" /></a>
+  <a href="https://github.com/badlogic/pi-mono"><img src="https://img.shields.io/badge/pi-0d1117?style=flat&logo=gnubash&logoColor=white" alt="pi" /></a>
+  <a href="https://cline.bot"><img src="https://img.shields.io/badge/Cline-0d1117?style=flat&logo=cline&logoColor=white" alt="Cline" /></a>
+  <a href="https://windsurf.com"><img src="https://img.shields.io/badge/Windsurf-0d1117?style=flat&logo=windsurf&logoColor=white" alt="Windsurf" /></a>
+  <a href="https://devin.ai"><img src="https://img.shields.io/badge/Devin-0d1117?style=flat&logo=codeium&logoColor=white" alt="Devin" /></a>
+  <a href="https://antigravity.google"><img src="https://img.shields.io/badge/Antigravity%20CLI%20%2F%20IDE-0d1117?style=flat&logo=google&logoColor=white" alt="Antigravity CLI / IDE" /></a>
+  <a href="https://github.com/All-Hands-AI/OpenHands"><img src="https://img.shields.io/badge/OpenHands-0d1117?style=flat&logo=github&logoColor=white" alt="OpenHands" /></a>
+  <a href="https://opencode.ai"><img src="https://img.shields.io/badge/OpenCode-0d1117?style=flat&logo=opencode&logoColor=white" alt="OpenCode" /></a>
+  <a href="https://github.com/NousResearch/hermes-agent"><img src="https://img.shields.io/badge/Hermes%20Agent-0d1117?style=flat&logo=github&logoColor=white" alt="Hermes Agent" /></a>
+  <a href="https://roocode.com"><img src="https://img.shields.io/badge/Roo%20Code-0d1117?style=flat&logo=github&logoColor=white" alt="Roo Code" /></a>
+  <a href="https://aider.chat"><img src="https://img.shields.io/badge/Aider-0d1117?style=flat&logo=python&logoColor=white" alt="Aider" /></a>
+  <a href="https://jules.google"><img src="https://img.shields.io/badge/Google%20Jules-0d1117?style=flat&logo=google&logoColor=white" alt="Google Jules" /></a>
+  <a href="https://zed.dev"><img src="https://img.shields.io/badge/Zed-0d1117?style=flat&logo=zedindustries&logoColor=white" alt="Zed" /></a>
+  <a href="https://github.com/block/goose"><img src="https://img.shields.io/badge/Goose-0d1117?style=flat&logo=github&logoColor=white" alt="Goose" /></a>
+  <a href="https://ampcode.com"><img src="https://img.shields.io/badge/Amp-0d1117?style=flat&logo=sourcegraph&logoColor=white" alt="Amp" /></a>
+  <a href="https://replit.com/ai"><img src="https://img.shields.io/badge/Replit%20Agent-0d1117?style=flat&logo=replit&logoColor=white" alt="Replit Agent" /></a>
+  <a href="https://github.com/google-gemini/gemini-cli"><img src="https://img.shields.io/badge/Gemini%20CLI-0d1117?style=flat&logo=googlegemini&logoColor=white" alt="Gemini CLI" /></a>
+  <a href="https://github.com/usestrix/strix"><img src="https://img.shields.io/badge/Strix-0d1117?style=flat&logo=github&logoColor=white" alt="Strix" /></a>
+  <a href="https://github.com/openclaw/openclaw"><img src="https://img.shields.io/badge/OpenClaw-0d1117?style=flat&logo=github&logoColor=white" alt="OpenClaw" /></a>
+  <a href="https://www.jetbrains.com/junie/"><img src="https://img.shields.io/badge/JetBrains%20Junie-0d1117?style=flat&logo=jetbrains&logoColor=white" alt="JetBrains Junie" /></a>
+  <a href="https://kiro.dev"><img src="https://img.shields.io/badge/AWS%20Kiro-0d1117?style=flat&logo=amazonwebservices&logoColor=white" alt="AWS Kiro" /></a>
+  <a href="https://www.augmentcode.com"><img src="https://img.shields.io/badge/Augment%20Code-0d1117?style=flat&logo=augmentcode&logoColor=white" alt="Augment Code" /></a>
+  <a href="https://github.com/Factory-AI/factory"><img src="https://img.shields.io/badge/Factory%20AI%20Droid-0d1117?style=flat&logo=github&logoColor=white" alt="Factory AI Droid" /></a>
+  <a href="https://zencoder.ai"><img src="https://img.shields.io/badge/Zencoder-0d1117?style=flat&logo=visualstudiocode&logoColor=white" alt="Zencoder" /></a>
+  <a href="https://www.codegpt.co"><img src="https://img.shields.io/badge/CodeGPT-0d1117?style=flat&logo=openai&logoColor=white" alt="CodeGPT" /></a>
+  <a href="https://www.tabnine.com"><img src="https://img.shields.io/badge/Tabnine-0d1117?style=flat&logo=tabnine&logoColor=white" alt="Tabnine" /></a>
+  <a href="https://www.continue.dev"><img src="https://img.shields.io/badge/Continue-0d1117?style=flat&logo=visualstudiocode&logoColor=white" alt="Continue" /></a>
+  <a href="https://github.com/QwenLM/qwen-code"><img src="https://img.shields.io/badge/Qwen%20Code-0d1117?style=flat&logo=alibabacloud&logoColor=white" alt="Qwen Code" /></a>
+  <a href="https://github.com/mistralai/mistral-vibe"><img src="https://img.shields.io/badge/Mistral%20Vibe-0d1117?style=flat&logo=mistralai&logoColor=white" alt="Mistral Vibe" /></a>
+  <a href="https://www.codebuff.com"><img src="https://img.shields.io/badge/Codebuff-0d1117?style=flat&logo=gnubash&logoColor=white" alt="Codebuff" /></a>
+  <a href="https://qoder.com"><img src="https://img.shields.io/badge/Qoder-0d1117?style=flat&logo=visualstudiocode&logoColor=white" alt="Qoder" /></a>
+  <a href="skills/cloudrenderkit/SKILL.md"><img src="https://img.shields.io/badge/%2B%20any%20CLI%20agent-161b22?style=flat&logo=gnubash&logoColor=white" alt="+ any CLI agent" /></a>
 </p>
 
 ---
