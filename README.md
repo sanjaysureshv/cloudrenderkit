@@ -113,7 +113,8 @@ cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dry-run
 
 **Kaggle (`T4×2` / `P100`) — 1-Command CLI Automation (recommended):**
 Works natively on **Windows, macOS, and Linux**:
-- **Windows (PowerShell):** save `kaggle.json` to `C:\Users\<you>\.kaggle\kaggle.json`
+- Download `kaggle.json` from **Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key** (shows as `auth_method: LEGACY_API_KEY` under `kaggle>=2.2.6`, works normally).
+- **Windows (PowerShell):** save `kaggle.json` to `C:\Users\<you>\.kaggle\kaggle.json` *(if `python` opens the Microsoft Store, use `py -m pip install -e ".[kaggle]"` and add Python's `Scripts\` folder to User `PATH`, then reopen PowerShell — CloudRenderKit also auto-detects `Scripts\kaggle.exe` / `-m kaggle`)*
 - **macOS / Linux:** save `kaggle.json` to `~/.kaggle/kaggle.json` and run `chmod 600 ~/.kaggle/kaggle.json`
 
 ```bash

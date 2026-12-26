@@ -156,6 +156,33 @@ class TestKaggleApi(unittest.TestCase):
             self.assertIn("[DRY-RUN] Kaggle dataset: alice/crk-demo", out)
             self.assertIn("[DRY-RUN] Kaggle kernel : alice/crk-run-demo", out)
 
+    def test_resolve_kaggle_cmd_fallbacks(self) -> None:
+        from cloudrenderkit.kaggle_api import resolve_kaggle_cmd
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_py = Path(tmp) / "python.exe"
+            fake_py.write_bytes(b"")
+            fake_scripts = Path(tmp) / "Scripts"
+            fake_scripts.mkdir()
+            fake_kaggle = fake_scripts / "kaggle.exe"
+            fake_kaggle.write_bytes(b"")
+
+            # Sibling Scripts/kaggle.exe detected even when PATH has no kaggle
+            with (
+                mock.patch("cloudrenderkit.kaggle_api.shutil.which", return_value=None),
+                mock.patch("cloudrenderkit.kaggle_api.sys.executable", str(fake_py)),
+            ):
+                self.assertEqual(resolve_kaggle_cmd(), [str(fake_kaggle.resolve())])
+
+            # Falls back to [sys.executable, "-m", "kaggle"] when no script exe exists
+            fake_kaggle.unlink()
+            with (
+                mock.patch("cloudrenderkit.kaggle_api.shutil.which", return_value=None),
+                mock.patch("cloudrenderkit.kaggle_api.sys.executable", str(fake_py)),
+                mock.patch("cloudrenderkit.kaggle_api.importlib.util.find_spec", return_value=object()),
+            ):
+                self.assertEqual(resolve_kaggle_cmd(), [str(fake_py), "-m", "kaggle"])
+
 
 if __name__ == "__main__":
     unittest.main()

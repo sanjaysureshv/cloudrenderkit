@@ -51,9 +51,15 @@ Or check interrupted local PNG progress with:
 cloudrenderkit status frames --frame-start 1 --frame-end 1800
 ```
 
-## 7. OS-Specific CLI Issues (`kaggle.json` & `google-colab-cli`)
-- **Windows (PowerShell):** put `kaggle.json` at `C:\Users\<you>\.kaggle\kaggle.json`. `google-colab-cli` does **not** run natively in PowerShell — use **WSL2 (Ubuntu)** or the browser 1-click Colab notebook.
-- **macOS / Linux:** put `kaggle.json` at `~/.kaggle/kaggle.json` and run `chmod 600 ~/.kaggle/kaggle.json`. `google-colab-cli` runs natively.
+## 7. OS-Specific CLI Issues (`kaggle.json`, Windows `PATH`, & `colab-mcp`)
+- **Downloading `kaggle.json`:** Go to **Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key** (under `kaggle>=2.2.6` this shows as `auth_method: LEGACY_API_KEY` and works normally).
+- **Windows (PowerShell):**
+  - Save `kaggle.json` at `C:\Users\<you>\.kaggle\kaggle.json`.
+  - If `python` opens the Microsoft Store stub, use `py -m pip install -e ".[kaggle]"` and `py -m cloudrenderkit ...`.
+  - If `kaggle` or `cloudrenderkit` isn't recognized after install, add Python's `Scripts\` folder (printed in the pip warning) to your User `PATH`, then reopen PowerShell (or run `$env:Path += ";<path-to-Scripts>"`). CloudRenderKit also auto-detects `Scripts\kaggle.exe` and `sys.executable -m kaggle`.
+  - Note: unsaved **draft** Kaggle notebooks return `404` on `kaggle kernels status` until saved/pushed as a batch version, and Kaggle limits accounts to **1 interactive GPU session** at a time.
+- **macOS / Linux:** put `kaggle.json` at `~/.kaggle/kaggle.json` and run `chmod 600 ~/.kaggle/kaggle.json`.
+- **Colab MCP (`googlecolab/colab-mcp`):** runs via `uvx` natively on Windows, macOS, and Linux.
 - Always preview Kaggle submissions with `cloudrenderkit submit ... --dry-run` before uploading.
 
 ## 8. Missing external textures, HDRIs, or fonts in Blender

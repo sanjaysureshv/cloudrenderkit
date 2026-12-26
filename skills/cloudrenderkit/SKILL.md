@@ -34,7 +34,8 @@ Use this skill whenever the user wants to render, pack, split, resume, or stitch
    - `python -m cloudrenderkit render local job.zip -o frames --gpus 0,1 --dry-run`
    - `python -m cloudrenderkit render local job.zip -o frames --gpus 0,1`
 6. **Submit to Kaggle (official CLI, zero browser clicking):**
-   - Works natively on **Windows** (`C:\Users\<you>\.kaggle\kaggle.json`), **macOS/Linux** (`~/.kaggle/kaggle.json`, `chmod 600`), and **Android Termux**.
+   - Works natively on **Windows** (`C:\Users\<you>\.kaggle\kaggle.json`; use `py -m pip install -e ".[kaggle]"` if `python` hits the Store stub — CloudRenderKit auto-detects `Scripts\kaggle.exe` and `python -m kaggle`), **macOS/Linux** (`~/.kaggle/kaggle.json`, `chmod 600`), and **Android Termux**.
+   - Get `kaggle.json` via **Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key** (shows as `LEGACY_API_KEY` in `kaggle>=2.2.6`).
    - Preview first: `python -m cloudrenderkit submit job.zip --target kaggle --kaggle-user <user> --dry-run`
    - Submit (accepts `.zip` or unzipped job folder with `job.json`): `python -m cloudrenderkit submit job.zip --target kaggle --kaggle-user <user>` (add `--extra-dataset <user>/cloudrenderkit-repo` before GitHub push if needed)
    - Poll: `python -m cloudrenderkit kaggle-status <user>/<kernel-slug>`

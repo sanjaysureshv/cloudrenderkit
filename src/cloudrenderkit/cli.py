@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import platform
 import shutil
@@ -395,6 +396,18 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
     )
     for tool in tools:
         path = shutil.which(tool)
+        if not path and tool == "kaggle":
+            py_dir = Path(sys.executable).resolve().parent
+            for cand in (
+                py_dir / "Scripts" / "kaggle.exe",
+                py_dir / "Scripts" / "kaggle",
+                py_dir / "bin" / "kaggle",
+            ):
+                if cand.is_file():
+                    path = f"{cand} (not on PATH; CloudRenderKit auto-detects it)"
+                    break
+            if not path and importlib.util.find_spec("kaggle") is not None:
+                path = f"{sys.executable} -m kaggle (not on PATH; CloudRenderKit auto-detects it)"
         print(f"  {tool:<12}: {path or 'MISSING'}")
     gpus = detect_gpus()
     if gpus:

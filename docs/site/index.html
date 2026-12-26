@@ -944,7 +944,7 @@ python -m pip install -e ".[kaggle]"</pre>
         </div>
         <div class="step">
           <div class="step-top"><span class="step-id">02</span><h3>Add Your Kaggle API Token (One-Time)</h3></div>
-          <p id="txt-kaggle-token">Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong> and save it to <code class="inline">C:\Users\&lt;you&gt;\.kaggle\kaggle.json</code>.</p>
+          <p id="txt-kaggle-token">Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key</strong> and save it to <code class="inline">C:\Users\&lt;you&gt;\.kaggle\kaggle.json</code>. <em>(Under <code class="inline">kaggle&gt;=2.2.6</code> this appears as <code class="inline">auth_method: LEGACY_API_KEY</code> and works normally.)</em></p>
           <img class="step-img" src="./assets/step-kaggle-token.svg" width="880" height="180" alt="Kaggle API token setup steps" loading="lazy" />
         </div>
         <div class="step">
@@ -1314,7 +1314,7 @@ python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dr
     win: {
       lbl: "powershell",
       install: 'git clone https://github.com/sanjaysureshv/cloudrenderkit.git\ncd cloudrenderkit\npython -m pip install -e ".[kaggle]"',
-      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong> and save it to <code class="inline">C:\\Users\\&lt;you&gt;\\.kaggle\\kaggle.json</code>.',
+      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key</strong> and save it to <code class="inline">C:\\Users\\&lt;you&gt;\\.kaggle\\kaggle.json</code>. <em>(On Windows, use <code class="inline">py -m pip</code> if <code class="inline">python</code> opens the Microsoft Store, and add Python\'s <code class="inline">Scripts\\</code> folder to User PATH if needed.)</em>',
       kagglePack: 'python -m cloudrenderkit pack "scene.blend" -o scene_kaggle.zip `\n  --target kaggle --engine CYCLES --device CUDA `\n  --samples 64 --width 1920 --height 1080 `\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 `\n  --audio soundtrack.wav --target-lufs -14',
       kaggleSubmit: 'python -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
       colabPack: 'python -m cloudrenderkit pack "scene.blend" -o scene_colab.zip `\n  --target colab --engine CYCLES --device CUDA `\n  --samples 64 --width 1920 --height 1080 `\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
@@ -1326,7 +1326,7 @@ python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dr
     mac: {
       lbl: "zsh (macos)",
       install: 'git clone https://github.com/sanjaysureshv/cloudrenderkit.git\ncd cloudrenderkit\npython3 -m pip install -e ".[kaggle]"',
-      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong>, move it to <code class="inline">~/.kaggle/kaggle.json</code>, and run <code class="inline">chmod 600 ~/.kaggle/kaggle.json</code>.',
+      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key</strong>, move it to <code class="inline">~/.kaggle/kaggle.json</code>, and run <code class="inline">chmod 600 ~/.kaggle/kaggle.json</code>. <em>(Shows as <code class="inline">LEGACY_API_KEY</code> under <code class="inline">kaggle&gt;=2.2.6</code> and works normally.)</em>',
       kagglePack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_kaggle.zip \\\n  --target kaggle --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \\\n  --audio soundtrack.wav --target-lufs -14',
       kaggleSubmit: 'python3 -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython3 -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython3 -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
       colabPack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_colab.zip \\\n  --target colab --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
@@ -1338,7 +1338,7 @@ python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dr
     linux: {
       lbl: "bash (linux)",
       install: 'git clone https://github.com/sanjaysureshv/cloudrenderkit.git\ncd cloudrenderkit\npython3 -m pip install -e ".[kaggle]"',
-      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong>, move it to <code class="inline">~/.kaggle/kaggle.json</code>, and run <code class="inline">chmod 600 ~/.kaggle/kaggle.json</code>.',
+      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Legacy API Credentials → Create Legacy API Key</strong>, move it to <code class="inline">~/.kaggle/kaggle.json</code>, and run <code class="inline">chmod 600 ~/.kaggle/kaggle.json</code>. <em>(Shows as <code class="inline">LEGACY_API_KEY</code> under <code class="inline">kaggle&gt;=2.2.6</code> and works normally.)</em>',
       kagglePack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_kaggle.zip \\\n  --target kaggle --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \\\n  --audio soundtrack.wav --target-lufs -14',
       kaggleSubmit: 'python3 -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython3 -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython3 -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
       colabPack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_colab.zip \\\n  --target colab --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',

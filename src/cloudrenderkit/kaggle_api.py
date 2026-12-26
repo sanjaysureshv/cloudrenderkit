@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from dataclasses import dataclass, field
@@ -103,15 +105,56 @@ def build_kernel_metadata(
     }
 
 
-def _require_kaggle_bin(kaggle_bin: str | None = None) -> str:
-    exe = kaggle_bin or shutil.which("kaggle")
-    if not exe or (not shutil.which(exe) and not Path(exe).is_file()):
+def _kaggle_sibling_candidates() -> list[Path]:
+    py_dir = Path(sys.executable).resolve().parent
+    return [
+        py_dir / "Scripts" / "kaggle.exe",
+        py_dir / "Scripts" / "kaggle",
+        py_dir / "bin" / "kaggle",
+        py_dir / "kaggle.exe",
+        py_dir / "kaggle",
+    ]
+
+
+def resolve_kaggle_cmd(kaggle_bin: str | None = None, *, require: bool = True) -> list[str]:
+    """Resolve Kaggle CLI as a command prefix, handling Windows Scripts/ not on PATH."""
+    if kaggle_bin:
+        found = shutil.which(kaggle_bin)
+        if found:
+            return [found]
+        if Path(kaggle_bin).is_file():
+            return [kaggle_bin]
+        if require:
+            raise FileNotFoundError(
+                f"Specified Kaggle CLI '{kaggle_bin}' not found. "
+                "Install with: python -m pip install 'cloudrenderkit[kaggle]'"
+            )
+        return [kaggle_bin]
+
+    on_path = shutil.which("kaggle")
+    if on_path:
+        return [on_path]
+
+    for cand in _kaggle_sibling_candidates():
+        if cand.is_file():
+            return [str(cand)]
+
+    if importlib.util.find_spec("kaggle") is not None:
+        return [sys.executable, "-m", "kaggle"]
+
+    if require:
         raise FileNotFoundError(
-            "Kaggle CLI ('kaggle') not found on PATH. Install with:\n"
-            "  python -m pip install 'cloudrenderkit[kaggle]'\n"
-            "Then place your API token at ~/.kaggle/kaggle.json (or set KAGGLE_USERNAME & KAGGLE_KEY)."
+            "Kaggle CLI ('kaggle') not found on PATH or next to Python. Install with:\n"
+            "  python -m pip install \"cloudrenderkit[kaggle]\"   (Windows Store stub? use: py -m pip ...)\n"
+            "Then download kaggle.json from Kaggle -> Settings -> API -> Legacy API Credentials "
+            "-> Create Legacy API Key, and place it at ~/.kaggle/kaggle.json "
+            "(Windows: C:\\Users\\<you>\\.kaggle\\kaggle.json)."
         )
-    return exe
+    return ["kaggle"]
+
+
+def _require_kaggle_bin(kaggle_bin: str | None = None) -> str:
+    return resolve_kaggle_cmd(kaggle_bin, require=True)[0]
 
 
 def default_notebook_path() -> Path:
@@ -197,9 +240,7 @@ def submit_to_kaggle(
         is_private=is_private,
     )
 
-    exe = kaggle_bin or shutil.which("kaggle") or "kaggle"
-    if not dry_run:
-        exe = _require_kaggle_bin(kaggle_bin)
+    kaggle_cmd = resolve_kaggle_cmd(kaggle_bin, require=not dry_run)
 
     with tempfile.TemporaryDirectory(prefix="cloudrenderkit_kaggle_") as tmp:
         tmp_path = Path(tmp)
@@ -220,13 +261,13 @@ def submit_to_kaggle(
         # Keep --dir-mode skip because ds_dir contains a pre-built root .zip bundle (no subdirs).
         # Kaggle's backend auto-unzips root .zip archives; zip mode is only for local subdirectories.
         if update_existing:
-            ds_cmd = [exe, "datasets", "version", "-p", str(ds_dir), "-m", version_message, "--dir-mode", "skip"]
+            ds_cmd = [*kaggle_cmd, "datasets", "version", "-p", str(ds_dir), "-m", version_message, "--dir-mode", "skip"]
         else:
-            ds_cmd = [exe, "datasets", "create", "-p", str(ds_dir), "--dir-mode", "skip"]
+            ds_cmd = [*kaggle_cmd, "datasets", "create", "-p", str(ds_dir), "--dir-mode", "skip"]
             if not is_private:
                 ds_cmd.append("--public")
 
-        kr_cmd = [exe, "kernels", "push", "-p", str(kr_dir)]
+        kr_cmd = [*kaggle_cmd, "kernels", "push", "-p", str(kr_dir)]
         commands = [ds_cmd, kr_cmd]
 
         if not dry_run:
@@ -259,9 +300,9 @@ def submit_to_kaggle(
 def get_kaggle_kernel_status(kernel_id: str, *, kaggle_bin: str | None = None) -> str:
     """Query status of a Kaggle kernel run via the official CLI."""
     validated_id = _validate_kaggle_ref(kernel_id, "kernel_id")
-    exe = _require_kaggle_bin(kaggle_bin)
+    kaggle_cmd = resolve_kaggle_cmd(kaggle_bin, require=True)
     proc = subprocess.run(
-        [exe, "kernels", "status", validated_id],
+        [*kaggle_cmd, "kernels", "status", validated_id],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -284,11 +325,11 @@ def fetch_kaggle_output(
 ) -> Path:
     """Download finished MP4 + ffprobe JSON output from a completed Kaggle kernel run."""
     validated_id = _validate_kaggle_ref(kernel_id, "kernel_id")
-    exe = _require_kaggle_bin(kaggle_bin)
+    kaggle_cmd = resolve_kaggle_cmd(kaggle_bin, require=True)
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
-        [exe, "kernels", "output", validated_id, "-p", str(output_dir)],
+        [*kaggle_cmd, "kernels", "output", validated_id, "-p", str(output_dir)],
         capture_output=True,
         text=True,
         encoding="utf-8",
