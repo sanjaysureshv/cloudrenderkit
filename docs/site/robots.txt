@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sanjaysureshv.github.io/cloudrenderkit/site/sitemap.xml
