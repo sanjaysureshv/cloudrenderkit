@@ -766,9 +766,9 @@
           <p>Works natively on <strong>Windows, macOS, and Linux</strong>. One-time <code class="inline">kaggle.json</code> token enables <code class="inline">submit</code> → <code class="inline">kaggle-status</code> → <code class="inline">fetch</code>. Runs in the background even with your PC closed.</p>
         </div>
         <div class="cell">
-          <div class="cell-tag warn"><span>1 CATCH</span><span class="idx">[02]</span></div>
+          <div class="cell-tag"><span>MCP READY</span><span class="idx">[02]</span></div>
           <h3>Google Colab T4</h3>
-          <p>Google's official <code class="inline">google-colab-cli</code> runs natively on <strong>Linux/macOS</strong> (use <strong>WSL2 Ubuntu</strong> on Windows 11) or via the Colab MCP Server. Drive auto-resume preserves finished PNGs across disconnects.</p>
+          <p>Works natively on <strong>Windows, macOS, and Linux</strong> via Google's official <strong>Colab MCP Server</strong> (<code class="inline">googlecolab/colab-mcp</code> via <code class="inline">uvx</code> — no WSL2 needed!) or 1-click browser. Drive auto-resume keeps finished PNGs safe.</p>
         </div>
         <div class="cell">
           <div class="cell-tag"><span>SKILL READY</span><span class="idx">[03]</span></div>
@@ -899,7 +899,7 @@
       <div class="tabs" role="tablist" aria-label="Setup workflow tabs">
         <button type="button" class="tab-btn active" role="tab" id="tab-btn-kaggle" aria-selected="true" aria-controls="tab-kaggle" tabindex="0" data-tab="kaggle">Kaggle · With CLI</button>
         <button type="button" class="tab-btn" role="tab" id="tab-btn-kaggle-ui" aria-selected="false" aria-controls="tab-kaggle-ui" tabindex="-1" data-tab="kaggle-ui">Kaggle · No CLI</button>
-        <button type="button" class="tab-btn" role="tab" id="tab-btn-colab" aria-selected="false" aria-controls="tab-colab" tabindex="-1" data-tab="colab">Colab · No CLI &amp; CLI</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-colab" aria-selected="false" aria-controls="tab-colab" tabindex="-1" data-tab="colab">Colab · Browser &amp; MCP</button>
         <button type="button" class="tab-btn" role="tab" id="tab-btn-agent" aria-selected="false" aria-controls="tab-agent" tabindex="-1" data-tab="agent">AI Agent + Skill</button>
         <button type="button" class="tab-btn" role="tab" id="tab-btn-phone" aria-selected="false" aria-controls="tab-phone" tabindex="-1" data-tab="phone">Phone (Mobile)</button>
         <button type="button" class="tab-btn" role="tab" id="tab-btn-local" aria-selected="false" aria-controls="tab-local" tabindex="-1" data-tab="local">Local / Dry-Run</button>
@@ -1000,14 +1000,19 @@ python -m cloudrenderkit fetch &lt;your-kaggle-user&gt;/crk-run-scene-kaggle -o 
           <p>Open <a href="https://colab.research.google.com/github/sanjaysureshv/cloudrenderkit/blob/main/notebooks/colab_render.ipynb" target="_blank" rel="noreferrer">colab_render.ipynb in Colab ↗</a> → <strong>Runtime → T4 GPU</strong> → <strong>Run all</strong> → allow Drive access.</p>
         </div>
         <div class="step">
-          <div class="step-top"><span class="step-id">04</span><h3>Method B — With Official Colab CLI (Linux / macOS / WSL2)</h3></div>
-          <p id="txt-colab-cli"><strong>Windows 11:</strong> run this inside <strong>WSL2 (Ubuntu)</strong> — <code class="inline">google-colab-cli</code> does not run natively in PowerShell.</p>
+          <div class="step-top"><span class="step-id">04</span><h3>Method B — Automate via Official Colab MCP (Recommended for Agents)</h3></div>
+          <p id="txt-colab-cli">Works natively on <strong>Windows, macOS, and Linux</strong> (no WSL2 needed!). Install <code class="inline">uv</code> once and add <code class="inline">colab-proxy-mcp</code> to your AI agent (Antigravity, Claude Code, Codex, or Cursor).</p>
           <div class="code-wrap">
-            <div class="code-bar"><span id="lbl-colab-cli">wsl2 (ubuntu)</span><button type="button" class="copy-btn" aria-label="Copy Colab CLI commands">Copy</button></div>
-            <pre id="cmd-colab-cli">wsl -d Ubuntu
-# then inside Ubuntu:
-pip install google-colab-cli
-colab run notebooks/colab_render.ipynb</pre>
+            <div class="code-bar"><span id="lbl-colab-cli">mcp config (json)</span><button type="button" class="copy-btn" aria-label="Copy Colab MCP config">Copy</button></div>
+            <pre id="cmd-colab-cli">{
+  "mcpServers": {
+    "colab-proxy-mcp": {
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"],
+      "timeout": 30000
+    }
+  }
+}</pre>
           </div>
         </div>
         <div class="step">
@@ -1286,9 +1291,9 @@ python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dr
       kagglePack: 'python -m cloudrenderkit pack "scene.blend" -o scene_kaggle.zip `\n  --target kaggle --engine CYCLES --device CUDA `\n  --samples 64 --width 1920 --height 1080 `\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 `\n  --audio soundtrack.wav --target-lufs -14',
       kaggleSubmit: 'python -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
       colabPack: 'python -m cloudrenderkit pack "scene.blend" -o scene_colab.zip `\n  --target colab --engine CYCLES --device CUDA `\n  --samples 64 --width 1920 --height 1080 `\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
-      colabCliLbl: "wsl2 (ubuntu)",
-      colabCliTxt: '<strong>Windows 11:</strong> run this inside <strong>WSL2 (Ubuntu)</strong> — <code class="inline">google-colab-cli</code> does not run natively in PowerShell.',
-      colabCli: 'wsl -d Ubuntu\n# then inside Ubuntu:\npip install google-colab-cli\ncolab run notebooks/colab_render.ipynb',
+      colabCliLbl: "mcp config (json)",
+      colabCliTxt: '<strong>Windows 11:</strong> Colab MCP works natively via <code class="inline">uvx</code> (no WSL2 needed!). Install <code class="inline">uv</code> once and add to your coding agent.',
+      colabCli: '{\n  "mcpServers": {\n    "colab-proxy-mcp": {\n      "command": "uvx",\n      "args": ["git+https://github.com/googlecolab/colab-mcp"],\n      "timeout": 30000\n    }\n  }\n}',
       py: "python",
     },
     mac: {
@@ -1298,9 +1303,9 @@ python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dr
       kagglePack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_kaggle.zip \\\n  --target kaggle --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \\\n  --audio soundtrack.wav --target-lufs -14',
       kaggleSubmit: 'python3 -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython3 -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython3 -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
       colabPack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_colab.zip \\\n  --target colab --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
-      colabCliLbl: "zsh (macos)",
-      colabCliTxt: '<strong>macOS:</strong> <code class="inline">google-colab-cli</code> runs natively in Terminal.',
-      colabCli: 'pip3 install google-colab-cli\ncolab run notebooks/colab_render.ipynb',
+      colabCliLbl: "mcp config (json)",
+      colabCliTxt: '<strong>macOS:</strong> Colab MCP works natively via <code class="inline">uvx</code> — add to your coding agent config.',
+      colabCli: '{\n  "mcpServers": {\n    "colab-proxy-mcp": {\n      "command": "uvx",\n      "args": ["git+https://github.com/googlecolab/colab-mcp"],\n      "timeout": 30000\n    }\n  }\n}',
       py: "python3",
     },
     linux: {
@@ -1310,9 +1315,9 @@ python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dr
       kagglePack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_kaggle.zip \\\n  --target kaggle --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \\\n  --audio soundtrack.wav --target-lufs -14',
       kaggleSubmit: 'python3 -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython3 -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython3 -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
       colabPack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_colab.zip \\\n  --target colab --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
-      colabCliLbl: "bash (linux)",
-      colabCliTxt: '<strong>Linux:</strong> <code class="inline">google-colab-cli</code> runs natively in your shell.',
-      colabCli: 'pip3 install google-colab-cli\ncolab run notebooks/colab_render.ipynb',
+      colabCliLbl: "mcp config (json)",
+      colabCliTxt: '<strong>Linux:</strong> Colab MCP works natively via <code class="inline">uvx</code> — add to your coding agent config.',
+      colabCli: '{\n  "mcpServers": {\n    "colab-proxy-mcp": {\n      "command": "uvx",\n      "args": ["git+https://github.com/googlecolab/colab-mcp"],\n      "timeout": 30000\n    }\n  }\n}',
       py: "python3",
     },
   };

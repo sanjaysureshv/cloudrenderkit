@@ -124,10 +124,20 @@ cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output
 
 **Google Colab (`T4` + Drive Queue):**
 1. Drop `scene_colab.zip` into `MyDrive/cloudrenderkit/queue/`.
-2. Open [`notebooks/colab_render.ipynb`](notebooks/colab_render.ipynb) with T4 GPU runtime (or use the **Open in Colab** badge above).
-3. Run all cells — Blender 4.3+ is cached in Drive, PNG frames persist across disconnects, and the final MP4 + probe JSON save to `MyDrive/cloudrenderkit/output/`.
-4. *Optional AI Agent control (works on Windows/macOS/Linux, no WSL2 needed):* connect Google's official [`googlecolab/colab-mcp`](https://github.com/googlecolab/colab-mcp) via `uvx git+https://github.com/googlecolab/colab-mcp`.
-5. *Optional headless CLI (Linux / macOS / Windows WSL2):* `pip install google-colab-cli && colab run notebooks/colab_render.ipynb`.
+2. **Browser (1-click):** open [`notebooks/colab_render.ipynb`](notebooks/colab_render.ipynb) with T4 GPU runtime (or use the **Open in Colab** badge above) and click **Run all**.
+3. **AI Agent automation (recommended — works on Windows, macOS, and Linux, no WSL2):** connect Google's official [`googlecolab/colab-mcp`](https://github.com/googlecolab/colab-mcp) server via `uvx`:
+   ```json
+   {
+     "mcpServers": {
+       "colab-proxy-mcp": {
+         "command": "uvx",
+         "args": ["git+https://github.com/googlecolab/colab-mcp"],
+         "timeout": 30000
+       }
+     }
+   }
+   ```
+   Blender 4.3+ is cached in Drive, PNG frames persist across disconnects, and the final MP4 + probe JSON save to `MyDrive/cloudrenderkit/output/`.
 
 **Phone (Android / iPhone) — No Termux Required:**
 - **Colab (browser):** upload `job.zip` to `MyDrive/cloudrenderkit/queue/` via the Drive app, open [`colab_render.ipynb`](https://colab.research.google.com/github/sanjaysureshv/cloudrenderkit/blob/main/notebooks/colab_render.ipynb) (Desktop site), select **T4 GPU → Run all**, and download the MP4 from `output/`.
