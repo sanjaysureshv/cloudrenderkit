@@ -7,7 +7,7 @@
     <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" />
   </a>
   <a href="https://sanjaysureshv.github.io/cloudrenderkit/site/">
-    <img src="https://img.shields.io/badge/Setup_Guide-AMOLED_Site-000000?style=flat&logo=readme&logoColor=white" alt="Setup Guide" />
+    <img src="https://img.shields.io/badge/Setup_Guide-Site-000000?style=flat&logo=readme&logoColor=white" alt="Setup Guide" />
   </a>
   <a href="docs/site/index.html">
     <img src="https://img.shields.io/badge/Local_Docs-docs%2Fsite-ea7600?style=flat" alt="Local Docs" />
@@ -163,7 +163,7 @@ Drop [`skills/cloudrenderkit/SKILL.md`](skills/cloudrenderkit/SKILL.md) into you
 
 ## Documentation
 
-- **Setup Website (AMOLED guide):** [`docs/site/index.html`](docs/site/index.html)
+- **Setup Website:** [`sanjaysureshv.github.io/cloudrenderkit/site/`](https://sanjaysureshv.github.io/cloudrenderkit/site/) *(source: [`docs/site/index.html`](docs/site/index.html))*
 - **Architecture & `job.json` v1:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`schemas/job.v1.schema.json`](schemas/job.v1.schema.json)
 - **Troubleshooting FAQ:** [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)
 - **Measured Benchmarks:** [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)

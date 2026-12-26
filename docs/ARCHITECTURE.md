@@ -79,7 +79,7 @@ cloudrenderkit/
 │   └── sample_threejs_comp/
 ├── docs/
 │   ├── assets/banner.jpg
-│   ├── site/                         # Static AMOLED setup guide & synced SKILL.md + SVGs
+│   ├── site/                         # Static setup guide & synced SKILL.md + SVGs
 │   ├── ARCHITECTURE.md
 │   ├── TROUBLESHOOTING.md
 │   └── BENCHMARKS.md
