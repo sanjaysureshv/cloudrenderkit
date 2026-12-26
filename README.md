@@ -1,13 +1,16 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="CloudRenderKit — Free hybrid local and cloud batch rendering toolkit" width="75%" />
+  <img src="docs/assets/banner.jpg" alt="CloudRenderKit — Free hybrid local and cloud batch rendering toolkit" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://colab.research.google.com/github/sanjaysureshv/cloudrenderkit/blob/main/notebooks/colab_render.ipynb">
     <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab" />
   </a>
+  <a href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/notebooks/kaggle_render.ipynb">
+    <img src="https://img.shields.io/badge/Kaggle-Notebook-20BEFF?style=flat&logo=kaggle&logoColor=white" alt="Kaggle Notebook" />
+  </a>
   <a href="https://sanjaysureshv.github.io/cloudrenderkit/site/">
-    <img src="https://img.shields.io/badge/Setup_Guide-Site-000000?style=flat&logo=readme&logoColor=white" alt="Setup Guide" />
+    <img src="https://img.shields.io/badge/Setup_Guide-Open_Site-000000?style=flat&logo=readme&logoColor=white" alt="Setup Guide — Open Site" />
   </a>
   <a href="docs/site/index.html">
     <img src="https://img.shields.io/badge/Local_Docs-docs%2Fsite-ea7600?style=flat" alt="Local Docs" />
