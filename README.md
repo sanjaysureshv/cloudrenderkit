@@ -23,6 +23,8 @@
 
 Pack your full animation once into a portable validated `.zip` with a `job.json` v1 manifest, split long renders (e.g., 1,800 frames / 60 s @ 30 fps) across **free Kaggle `T4×2` / `P100`**, **Google Colab `T4`**, or **local hardware**, auto-resume cleanly after disconnects, and master delivery-ready H.264/AAC MP4s with **-14 LUFS** audio normalization.
 
+> **Control both Kaggle and Colab from chat:** Once connected one time, **both** platforms can be driven directly inside your coding agent chat — **Kaggle** via the official `kaggle` CLI (`submit` → `kaggle-status` → `fetch`), and **Google Colab** via Google's official [`googlecolab/colab-mcp`](https://github.com/googlecolab/colab-mcp) MCP server (no browser copy-pasting needed after setup; manual notebooks are always available too).
+
 ---
 
 ## Supported Engines (All 6 Built-In)

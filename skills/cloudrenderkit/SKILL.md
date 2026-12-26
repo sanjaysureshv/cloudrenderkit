@@ -7,6 +7,8 @@ description: Pack, validate, submit, monitor, fetch, and stitch hybrid local + f
 
 Use this skill whenever the user wants to render, pack, split, resume, or stitch **Blender**, **Three.js**, **HyperFrames**, **Remotion**, **Manim**, or **Motion Canvas** videos using **free Kaggle (`T4×2` / `P100`)**, **Google Colab (`T4`)**, or local hardware.
 
+> **Both Kaggle and Colab work directly from chat once connected:** Use the official `kaggle` CLI for Kaggle (`submit` → `kaggle-status` → `fetch`) and Google's official `googlecolab/colab-mcp` MCP server for Colab — after a one-time setup, drive the entire render workflow right from chat without manual notebook copy-pasting.
+
 ## Supported Engines (All 6 Built-In)
 - **Blender** (`kind=blender`, `engine=CYCLES` | `EEVEE_NEXT`) — `.blend` files (or folder with 1 `.blend`)
 - **Three.js** (`kind=threejs`, `engine=THREEJS`) — `comp/` directories with `index.html` or `package.json`
