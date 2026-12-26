@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 210" width="880" height="210" role="img" aria-label="Google Drive queue and auto-resume diagram" fill="none">
+  <title>Google Drive queue and auto-resume diagram</title>
+  <rect width="880" height="210" fill="#050505"/>
+  <rect x="0.5" y="0.5" width="879" height="209" stroke="#222222"/>
+  <text x="24" y="30" fill="#f97316" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" letter-spacing="1.2">VISUAL GUIDE // GOOGLE DRIVE QUEUE &amp; DISCONNECT-SAFE RESUME</text>
+
+  <!-- Drive tree -->
+  <rect x="24" y="48" width="286" height="138" fill="#0a0a0a" stroke="#262626"/>
+  <text x="38" y="70" fill="#f4f4f5" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700">MyDrive/cloudrenderkit/</text>
+  <text x="48" y="96" fill="#f97316" font-family="ui-monospace,Consolas,monospace" font-size="11">├── queue/   ← upload job.zip</text>
+  <text x="48" y="118" fill="#38bdf8" font-family="ui-monospace,Consolas,monospace" font-size="11">├── work/    ← live PNG frames</text>
+  <text x="48" y="140" fill="#22c55e" font-family="ui-monospace,Consolas,monospace" font-size="11">├── output/  ← final .mp4 + json</text>
+  <text x="48" y="162" fill="#9a9a9a" font-family="ui-monospace,Consolas,monospace" font-size="11">└── cache/   ← Blender 4.3 tar</text>
+
+  <path d="M318 117 H338 M333 112 L338 117 L333 122" stroke="#38bdf8" stroke-width="1.5"/>
+
+  <!-- Colab Runtime -->
+  <rect x="346" y="48" width="248" height="138" fill="#060c11" stroke="#38bdf8"/>
+  <text x="362" y="70" fill="#38bdf8" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700">COLAB RUNTIME (T4 GPU)</text>
+  <text x="362" y="96" fill="#f4f4f5" font-family="ui-monospace,Consolas,monospace" font-size="10.5">1. Runtime → T4 GPU</text>
+  <text x="362" y="118" fill="#f4f4f5" font-family="ui-monospace,Consolas,monospace" font-size="10.5">2. Run All (or colab run)</text>
+  <text x="362" y="142" fill="#9a9a9a" font-family="system-ui,sans-serif" font-size="10.5">Caches Blender once on Drive</text>
+  <text x="362" y="161" fill="#9a9a9a" font-family="system-ui,sans-serif" font-size="10.5">Streams live frame progress</text>
+
+  <path d="M602 117 H622 M617 112 L622 117 L617 122" stroke="#22c55e" stroke-width="1.5"/>
+
+  <!-- Auto-Resume -->
+  <rect x="630" y="48" width="226" height="138" fill="#07120b" stroke="#22c55e"/>
+  <text x="646" y="70" fill="#22c55e" font-family="ui-monospace,Consolas,monospace" font-size="10.5" font-weight="700">AUTO-RESUME SAFETY ✓</text>
+  <text x="646" y="96" fill="#f4f4f5" font-family="ui-monospace,Consolas,monospace" font-size="10.5">frame_0001..0412 ✓ skip</text>
+  <text x="646" y="118" fill="#f97316" font-family="ui-monospace,Consolas,monospace" font-size="10.5">frame_0413       ↻ resume</text>
+  <text x="646" y="144" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="10.5">Zero lost progress if Colab</text>
+  <text x="646" y="161" fill="#a1a1aa" font-family="system-ui,sans-serif" font-size="10.5">disconnects mid-animation</text>
+</svg>

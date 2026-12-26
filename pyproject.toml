@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloudrenderkit"
+version = "0.1.0"
+description = "Lightweight CLI and cloud notebook toolkit for free hybrid local + cloud batch rendering of Blender, Three.js, HyperFrames, Remotion, Manim, and Motion Canvas animations."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "CloudRenderKit Contributors" }
+]
+keywords = ["blender", "bpy", "threejs", "hyperframes", "remotion", "manim", "motion-canvas", "rendering", "colab", "kaggle", "ffmpeg", "batch-render"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Graphics :: 3D Rendering",
+  "Topic :: Multimedia :: Video :: Conversion",
+]
+dependencies = []
+
+[project.optional-dependencies]
+kaggle = [
+  "kaggle>=1.6",
+]
+manim = [
+  "manim>=0.18",
+]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "jsonschema>=4.20",
+]
+
+[project.scripts]
+cloudrenderkit = "cloudrenderkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cloudrenderkit = [
+  "blender_scripts/*.py",
+  "threejs_scripts/*.mjs",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

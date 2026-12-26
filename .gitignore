@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Render outputs & job bundles
+*.zip
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.blend
+*.blend1
+*.blend2
+frames/
+remotion_frames/
+motion_canvas_dist/
+renders/
+out/
+output/
+work/
+node_modules/
+.cloudrenderkit/
+*.tmp
+*.log
+
+# Secrets / API tokens
+kaggle.json
+.env
+.env.*
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

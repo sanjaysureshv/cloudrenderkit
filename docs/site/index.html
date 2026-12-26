@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>cloudrenderkit — Free Hybrid Cloud + Local Batch Rendering</title>
+  <meta name="description" content="CLI-first toolkit for free hybrid cloud and local batch rendering of Blender, Three.js, HyperFrames, Remotion, Manim, and Motion Canvas." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="cloudrenderkit — Free Hybrid Cloud + Local Batch Rendering" />
+  <meta property="og:description" content="Pack .blend, Three.js, HyperFrames, Remotion, Manim, or Motion Canvas once. Split frames across free Kaggle T4×2 and Colab T4 GPUs." />
+  <meta property="og:url" content="https://sanjaysureshv.github.io/cloudrenderkit/site/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f97316' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23f97316'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-solid: #050505;
+      --panel: #080808;
+      --panel-alt: #0c0c0c;
+      --line: #1f1f1f;
+      --line-strong: #333333;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #66666b;
+      --accent: #ea7600;
+      --green: #22c55e;
+      --cyan: #38bdf8;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --brand-font: "Nunito", "Varela Round", "SF Pro Rounded", ui-rounded, var(--sans);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    .table-wrap:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Hero-scoped WebGL2 Topography Background (edge-to-edge, fades to pure #000000) */
+    .hero-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #000000;
+      scroll-margin-top: 56px;
+    }
+    .topography-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .topography-container[data-topo-fallback="true"] {
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 42%, rgba(249, 115, 22, 0.14) 0%, rgba(249, 115, 22, 0.03) 45%, rgba(0, 0, 0, 0) 75%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(249, 115, 22, 0.045) 0px,
+          rgba(249, 115, 22, 0.045) 1px,
+          transparent 1px,
+          transparent 26px
+        );
+    }
+    .topography-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hero-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.25) 0%,
+        rgba(0, 0, 0, 0.05) 38%,
+        rgba(0, 0, 0, 0.55) 78%,
+        #000000 100%
+      );
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      padding: 68px 0 64px;
+    }
+    @media (max-width: 720px) {
+      .hero-inner { padding: 44px 0 42px; }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    a { color: var(--text); text-decoration: none; }
+    a:hover { color: var(--accent); }
+
+    .container {
+      width: min(1140px, 100% - 32px);
+      margin: 0 auto;
+    }
+
+    /* Solid crisp top bar — NO liquid glass blur */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #000000;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 56px;
+    }
+    .brand {
+      font-family: var(--brand-font);
+      font-weight: 800;
+      font-size: 1.24rem;
+      letter-spacing: -0.025em;
+      text-transform: lowercase;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .brand:hover { color: #ffffff; }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      overflow-x: auto;
+      min-width: 0;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav a {
+      color: var(--muted);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    nav a:hover { color: #ffffff; }
+    .nav-cta {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-solid);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .nav-cta:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Clean borderless container — borders live only on content boxes */
+    .frame {
+      background: #000000;
+    }
+    section {
+      padding: 52px 0;
+      scroll-margin-top: 72px;
+    }
+    @media (max-width: 720px) {
+      section { padding: 36px 0; }
+      .nav { gap: 12px; }
+      nav { gap: 14px; font-size: 0.74rem; }
+      .nav-cta { display: none; }
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+    }
+    .eyebrow .sep { color: var(--dim); }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      max-width: 820px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .lead {
+      margin: 0 0 28px;
+      font-size: 1.04rem;
+      color: var(--muted);
+      max-width: 620px;
+    }
+    .section-desc {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 680px;
+    }
+
+    /* Hero split: headline left, crisp CLI terminal right */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-grid > * { min-width: 0; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 11px 18px;
+      border: 1px solid var(--line-strong);
+      background: #000000;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #ffffff; color: #ffffff; }
+    .btn.primary {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
+    .btn.primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000000;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #a1a1aa;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 16px;
+      text-shadow: 0 1px 12px #000000;
+    }
+    .meta-strip strong { color: #f4f4f5; font-weight: 600; }
+
+    /* Terminal Panel (solid #050505, crisp 1px border) */
+    .term {
+      background: #040404;
+      border: 1px solid var(--line-strong);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      overflow: hidden;
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #0b0b0b;
+      border-bottom: 1px solid var(--line);
+      color: var(--dim);
+      font-size: 0.72rem;
+    }
+    .term-body {
+      padding: 16px;
+      overflow-x: auto;
+      color: #e4e4e7;
+      white-space: pre;
+    }
+    .t-prompt { color: var(--accent); }
+    .t-ok { color: var(--green); }
+    .t-dim { color: var(--dim); }
+    .t-cyan { color: var(--cyan); }
+    .render-status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 12px;
+      padding: 8px 12px;
+      border-top: 1px solid var(--line);
+      background: #080808;
+      font-size: 0.7rem;
+      color: var(--dim);
+    }
+    .pulse-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      margin-right: 6px;
+    }
+    .pulse-dot.fallback { background: var(--accent); }
+
+    /* Hairline Grid Cells (zero gap, collapsed 1px borders) */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+    }
+    @media (max-width: 900px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+    .cell {
+      padding: 22px;
+      background: #030303;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+    .cell-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--green);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cell-tag.warn { color: var(--accent); }
+    .cell-tag .idx { color: var(--dim); }
+    .cell h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .cell p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .os-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--dim);
+    }
+    .os-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      background: #050505;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .os-btn:hover { color: #ffffff; border-color: var(--line-strong); }
+    .os-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #0d0905;
+    }
+
+    /* Setup Tabs (sharp technical bar) */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border: 1px solid var(--line);
+      border-bottom: none;
+      background: #050505;
+    }
+    .tab-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border: none;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tab-btn:hover { color: #ffffff; background: #0d0d0d; }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #000000;
+    }
+    .tab-panel {
+      display: none;
+      border: 1px solid var(--line);
+      margin-top: -1px;
+      background: #030303;
+      min-width: 0;
+    }
+    .tab-panel.active { display: block; }
+
+    .step {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+    .step:last-child { border-bottom: none; }
+    .step-top {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .step-id {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .step h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+    .step p {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.89rem;
+      overflow-wrap: anywhere;
+    }
+    .step p:last-child { margin-bottom: 0; }
+    .step-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      background: #050505;
+    }
+
+    .code-wrap {
+      border: 1px solid var(--line);
+      background: #000000;
+      margin-top: 8px;
+      min-width: 0;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--line);
+      background: #090909;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+    .copy-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border: 1px solid var(--line-strong);
+      background: #000000;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .copy-btn:hover { color: #ffffff; border-color: #666; }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); }
+    pre {
+      margin: 0;
+      padding: 13px 14px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #e4e4e7;
+    }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: #111111;
+      border: 1px solid #242424;
+      padding: 1px 5px;
+      color: #f4f4f5;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      background: #030303;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--dim);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: #080808;
+    }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+
+    /* Supported Agents pill chips (matching user reference) */
+    .agent-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+    .agent-chip {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      background: #080808;
+      border: 1px solid #242424;
+      color: #d4d4d8;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 5px;
+    }
+    .agent-chip .adot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      display: inline-block;
+      border-radius: 1px;
+    }
+    .agent-chip.muted {
+      color: var(--dim);
+      border-style: dashed;
+    }
+    .skill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      background: #050505;
+      border: 1px solid var(--line);
+    }
+    .skill-row strong { display: block; font-size: 0.96rem; margin-bottom: 3px; }
+    .skill-row span { font-size: 0.85rem; color: var(--muted); }
+
+    /* FAQ */
+    .faq-list {
+      border: 1px solid var(--line);
+      background: #030303;
+    }
+    details {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    details:last-child { border-bottom: none; }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.94rem;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.89rem;
+      max-width: 780px;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--dim);
+      background: #000000;
+    }
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">cloudrenderkit</a>
+      <nav>
+        <a href="#automation">Agents</a>
+        <a href="#engines">Engines</a>
+        <a href="#setup">Setup</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#fixes">Fixes</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/sanjaysureshv/cloudrenderkit" target="_blank" rel="noreferrer">GITHUB ↗</a>
+    </div>
+  </header>
+
+  <!-- HERO (edge-to-edge Topography shader fading cleanly into pure #000000 below) -->
+  <div id="top" class="hero-wrap">
+    <div id="topography-bg" class="topography-container" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">OPEN-SOURCE CLI <span class="sep">//</span> MIT <span class="sep">//</span> ZERO CORE DEPS</div>
+          <h1>Free cloud + local batch rendering.</h1>
+          <p class="lead">
+            Pack <code class="inline">.blend</code>, Three.js, HyperFrames, Remotion, Manim, or Motion Canvas once. Split frames across free Kaggle <code class="inline">T4×2</code> and Colab <code class="inline">T4</code> GPUs, resume cleanly, and stitch <code class="inline">-14 LUFS</code> MP4s.
+          </p>
+          <div class="cta-row">
+            <a class="btn primary" href="#setup">SETUP GUIDE →</a>
+            <a class="btn" href="https://colab.research.google.com/github/sanjaysureshv/cloudrenderkit/blob/main/notebooks/colab_render.ipynb" target="_blank" rel="noreferrer">OPEN IN COLAB ↗</a>
+            <a class="btn" href="#automation">CLI / AGENT?</a>
+          </div>
+          <div class="meta-strip">
+            <span><strong>ENGINES</strong> 6 built-in</span>
+            <span><strong>CLOUD</strong> Kaggle T4×2 · Colab T4</span>
+            <span><strong>OUTPUT</strong> H.264 · yuv420p · -14 LUFS</span>
+          </div>
+        </div>
+
+        <div class="term" aria-label="Example CLI workflow">
+          <div class="term-head">
+            <span>cloudrenderkit — bash</span>
+            <span>job.v1.schema</span>
+          </div>
+          <div class="term-body"><span class="t-prompt">$</span> cloudrenderkit pack scene.blend -o job.zip \
+    --target kaggle --engine CYCLES --device CUDA \
+    --fps 30 --frame-start 1 --frame-end 1800 --chunks 2
+<span class="t-ok">✓</span> chunk 0: frames 1–900    <span class="t-dim">(GPU 0)</span>
+<span class="t-ok">✓</span> chunk 1: frames 901–1800 <span class="t-dim">(GPU 1)</span>
+
+<span class="t-prompt">$</span> cloudrenderkit submit job.zip --kaggle-user &lt;you&gt;
+<span class="t-cyan">→</span> dataset uploaded &amp; T4×2 kernel queued
+
+<span class="t-prompt">$</span> cloudrenderkit fetch &lt;you&gt;/crk-run-job -o output
+<span class="t-ok">✓</span> render_final.mp4  <span class="t-dim">h264 · yuv420p · -14 LUFS</span>
+<span class="t-ok">✓</span> ffprobe_report.json  <span class="t-dim">delivery_ok: true</span></div>
+          <div class="render-status">
+            <span><span id="topo-dot" class="pulse-dot"></span><span id="topo-status">TOPOGRAPHY: WEBGL2</span></span>
+            <span id="topo-hint">HOVER: TRACE · CLICK: PEAK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container frame">
+
+    <!-- AUTOMATION -->
+    <section id="automation">
+      <div class="eyebrow">01 <span class="sep">//</span> AUTOMATION</div>
+      <h2>Automate both Kaggle &amp; Colab inside your coding agent</h2>
+      <p class="section-desc">Direct answer: <strong>yes</strong>. Everything runs from pure CLI commands, so Antigravity, Claude Code, Codex, or Cursor can pack, launch, monitor, and fetch renders from one prompt.</p>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="cell-tag"><span>FULL CLI</span><span class="idx">[01]</span></div>
+          <h3>Kaggle T4×2 / P100</h3>
+          <p>Works natively on <strong>Windows, macOS, and Linux</strong>. One-time <code class="inline">kaggle.json</code> token enables <code class="inline">submit</code> → <code class="inline">kaggle-status</code> → <code class="inline">fetch</code>. Runs in the background even with your PC closed.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag warn"><span>1 CATCH</span><span class="idx">[02]</span></div>
+          <h3>Google Colab T4</h3>
+          <p>Google's official <code class="inline">google-colab-cli</code> runs natively on <strong>Linux/macOS</strong> (use <strong>WSL2 Ubuntu</strong> on Windows 11) or via the Colab MCP Server. Drive auto-resume preserves finished PNGs across disconnects.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>SKILL READY</span><span class="idx">[03]</span></div>
+          <h3>AI Coding Agents</h3>
+          <p>Download <code class="inline">SKILL.md</code> below so Antigravity, Claude Code, Codex, Cursor, or any CLI agent knows every engine flag and cloud GPU guardrail automatically.</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 28px;">
+        <div class="eyebrow" style="margin-bottom: 8px;">SUPPORTED AGENTS</div>
+        <p class="section-desc" style="margin-bottom: 12px;">Works with <strong>any CLI coding agent</strong> — if it reads <code class="inline">SKILL.md</code> or runs terminal commands, it works with cloudrenderkit.</p>
+        <div class="agent-bar">
+          <span class="agent-chip"><span class="adot"></span>Antigravity</span>
+          <span class="agent-chip"><span class="adot"></span>Claude Code</span>
+          <span class="agent-chip"><span class="adot"></span>Codex</span>
+          <span class="agent-chip"><span class="adot"></span>Cursor</span>
+          <span class="agent-chip"><span class="adot"></span>GitHub Copilot</span>
+          <span class="agent-chip"><span class="adot"></span>Gemini CLI</span>
+          <span class="agent-chip"><span class="adot"></span>OpenCode</span>
+          <span class="agent-chip"><span class="adot"></span>Cline</span>
+          <span class="agent-chip"><span class="adot"></span>Roo Code</span>
+          <span class="agent-chip"><span class="adot"></span>Continue</span>
+          <span class="agent-chip"><span class="adot"></span>Windsurf</span>
+          <span class="agent-chip"><span class="adot"></span>Goose</span>
+          <span class="agent-chip"><span class="adot"></span>Aider</span>
+          <span class="agent-chip"><span class="adot"></span>Devin</span>
+          <span class="agent-chip"><span class="adot"></span>Amp</span>
+          <span class="agent-chip"><span class="adot"></span>Kiro</span>
+          <span class="agent-chip"><span class="adot"></span>Kilo Code</span>
+          <span class="agent-chip"><span class="adot"></span>Qwen Code</span>
+          <span class="agent-chip"><span class="adot"></span>Qoder</span>
+          <span class="agent-chip muted">+ any CLI agent</span>
+        </div>
+        <div class="skill-row">
+          <div>
+            <strong>cloudrenderkit Agent Skill (<code class="inline">SKILL.md</code>)</strong>
+            <span>Drop into your agent's skills folder so it auto-applies Cycles CUDA, Vulkan/EGL, auto-unzip, and <code class="inline">-14 LUFS</code> guardrails.</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn primary" href="./assets/SKILL.md" download="SKILL.md">DOWNLOAD SKILL.MD ↓</a>
+            <a class="btn" href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/skills/cloudrenderkit/SKILL.md" target="_blank" rel="noreferrer">VIEW ON GITHUB ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIPELINE -->
+    <section id="pipeline">
+      <div class="eyebrow">02 <span class="sep">//</span> PIPELINE</div>
+      <h2>Deterministic four-stage workflow</h2>
+      <p class="section-desc">A single portable <code class="inline">job.zip</code> manifest (<code class="inline">job.json</code> v1) drives local, Kaggle, and Colab workers identically.</p>
+      <div class="grid-4">
+        <div class="cell">
+          <div class="cell-tag"><span>VALIDATE</span><span class="idx">01</span></div>
+          <h3>Inspect Scene</h3>
+          <p>Checks Blender headers, zstd, unpacked textures/fonts, and missing web-3D assets.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>PACK</span><span class="idx">02</span></div>
+          <h3>Build <code class="inline">job.zip</code></h3>
+          <p>Bundles scene, optional audio, SHA-256 hashes, and balanced frame chunks.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>RENDER</span><span class="idx">03</span></div>
+          <h3>Split &amp; Resume</h3>
+          <p>GPU sanity gate, live streamed logs, and PNG integrity checks (<code class="inline">IHDR</code>/<code class="inline">IEND</code>).</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>STITCH</span><span class="idx">04</span></div>
+          <h3>Master MP4</h3>
+          <p>Two-pass <code class="inline">-14 LUFS</code> audio, <code class="inline">libx264 -crf 16 yuv420p +faststart</code>, <code class="inline">ffprobe</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENGINES -->
+    <section id="engines">
+      <div class="eyebrow">03 <span class="sep">//</span> ENGINES</div>
+      <h2>Built-in engines &amp; creator workflows</h2>
+      <p class="section-desc">Auto-detected on <code class="inline">cloudrenderkit pack</code> — from photorealistic VFX to code-driven motion graphics.</p>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="cell-tag"><span>BUILT IN</span><span class="idx">BLENDER</span></div>
+          <h3>Blender 4.3+ · Cycles</h3>
+          <p><strong>Best for:</strong> 3D shorts, VFX shots, product renders, simulations. Uses Cycles CUDA/OptiX with adaptive sampling &amp; denoising; auto-switches headless Linux <code class="inline">EEVEE_NEXT</code>.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>BUILT IN</span><span class="idx">WEBGL2</span></div>
+          <h3>Three.js</h3>
+          <p><strong>Best for:</strong> Code-driven 3D motion graphics, shaders, audio visualizers. Headless Chromium with Vulkan/EGL flags and strict <code class="inline">SwiftShader</code> abort guard.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>BUILT IN</span><span class="idx">HTML/GL</span></div>
+          <h3>HyperFrames</h3>
+          <p><strong>Best for:</strong> Social reels, explainers, dynamic data visuals. Runs real <code class="inline">--browser-gpu --gpu --workers 4</code> flags (plus <code class="inline">portrait-1440p</code>) with NVENC fallback.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>BUILT IN</span><span class="idx">REACT</span></div>
+          <h3>Remotion</h3>
+          <p><strong>Best for:</strong> SaaS promos, dynamic caption reels, templated intros. Auto-detected from <code class="inline">package.json</code>; pass <code class="inline">--entry-symbol &lt;CompId&gt;</code> for chunked PNG output.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>BUILT IN</span><span class="idx">PYTHON</span></div>
+          <h3>Manim</h3>
+          <p><strong>Best for:</strong> Math, coding, algorithm, and science explainers. Auto-detects <code class="inline">*Scene</code> classes in <code class="inline">.py</code> files and renders cleanly via <code class="inline">manim render -qh</code>.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>BUILT IN</span><span class="idx">TS / R3F</span></div>
+          <h3>Motion Canvas &amp; R3F</h3>
+          <p><strong>Best for:</strong> TypeScript procedural explainers and React Three Fiber + Theatre.js reels. Auto-detected via <code class="inline">@motion-canvas/*</code>; R3F works inside <code class="inline">threejs</code> bundles.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section id="setup">
+      <div class="eyebrow">04 <span class="sep">//</span> SETUP STEPS</div>
+      <h2>Run with CLI or without CLI</h2>
+      <p class="section-desc">Switch between automated terminal workflows and zero-CLI browser workflows for both Kaggle and Colab.</p>
+
+      <div class="os-bar" role="group" aria-label="Operating system">
+        <span>OS COMMANDS //</span>
+        <button type="button" class="os-btn active" data-os="win" aria-pressed="true">Windows (PowerShell)</button>
+        <button type="button" class="os-btn" data-os="mac" aria-pressed="false">macOS (zsh)</button>
+        <button type="button" class="os-btn" data-os="linux" aria-pressed="false">Linux (bash)</button>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Setup workflow tabs">
+        <button type="button" class="tab-btn active" role="tab" id="tab-btn-kaggle" aria-selected="true" aria-controls="tab-kaggle" tabindex="0" data-tab="kaggle">Kaggle · With CLI</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-kaggle-ui" aria-selected="false" aria-controls="tab-kaggle-ui" tabindex="-1" data-tab="kaggle-ui">Kaggle · No CLI</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-colab" aria-selected="false" aria-controls="tab-colab" tabindex="-1" data-tab="colab">Colab · No CLI &amp; CLI</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-agent" aria-selected="false" aria-controls="tab-agent" tabindex="-1" data-tab="agent">AI Agent + Skill</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-phone" aria-selected="false" aria-controls="tab-phone" tabindex="-1" data-tab="phone">Phone (Mobile)</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-local" aria-selected="false" aria-controls="tab-local" tabindex="-1" data-tab="local">Local / Dry-Run</button>
+      </div>
+
+      <div class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-kaggle" id="tab-kaggle">
+        <div class="step">
+          <div class="step-top"><span class="step-id">01</span><h3>Install CloudRenderKit + Kaggle CLI</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-kaggle-install">powershell</span><button type="button" class="copy-btn" aria-label="Copy install command">Copy</button></div>
+            <pre id="cmd-kaggle-install">git clone https://github.com/sanjaysureshv/cloudrenderkit.git
+cd cloudrenderkit
+python -m pip install -e ".[kaggle]"</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">02</span><h3>Add Your Kaggle API Token (One-Time)</h3></div>
+          <p id="txt-kaggle-token">Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong> and save it to <code class="inline">C:\Users\&lt;you&gt;\.kaggle\kaggle.json</code>.</p>
+          <img class="step-img" src="./assets/step-kaggle-token.svg" width="880" height="180" alt="Kaggle API token setup steps" loading="lazy" />
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">03</span><h3>Pack Your Full Scene (Split Across T4×2)</h3></div>
+          <p>Pass your scene's complete frame range (example below: 1,800 frames / 60 s @ 30 fps split evenly across 2 GPUs). <em>Tip: use a shorter range like <code class="inline">1–240</code> first whenever you want a quick test run.</em></p>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-kaggle-pack">powershell</span><button type="button" class="copy-btn" aria-label="Copy Kaggle pack command">Copy</button></div>
+            <pre id="cmd-kaggle-pack">python -m cloudrenderkit pack "scene.blend" -o scene_kaggle.zip `
+  --target kaggle --engine CYCLES --device CUDA `
+  --samples 64 --width 1920 --height 1080 `
+  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 `
+  --audio soundtrack.wav --target-lufs -14</pre>
+          </div>
+          <img class="step-img" src="./assets/step-chunk-split.svg" width="880" height="210" alt="Kaggle T4x2 full-animation chunk splitting diagram" loading="lazy" />
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">04</span><h3>Submit, Check Status &amp; Fetch MP4</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-kaggle-submit">powershell</span><button type="button" class="copy-btn" aria-label="Copy Kaggle submit commands">Copy</button></div>
+            <pre id="cmd-kaggle-submit">python -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user &lt;your-kaggle-user&gt;
+python -m cloudrenderkit kaggle-status &lt;your-kaggle-user&gt;/crk-run-scene-kaggle
+python -m cloudrenderkit fetch &lt;your-kaggle-user&gt;/crk-run-scene-kaggle -o output</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">05</span><h3>Live GPU Progress (Interactive Mode)</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy Kaggle progress command">Copy</button></div>
+            <pre>nvidia-smi --query-gpu=index,utilization.gpu,memory.used --format=csv && ls /kaggle/working/frames/*.png 2>/dev/null | wc -l</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-kaggle-ui" hidden id="tab-kaggle-ui">
+        <div class="step">
+          <div class="step-top"><span class="step-id">00</span><h3>Visual Overview</h3></div>
+          <img class="step-img" src="./assets/step-kaggle-ui.svg" width="880" height="205" alt="Kaggle web UI setup without CLI" loading="lazy" />
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">01</span><h3>Upload Packed Zip as Private Dataset</h3></div>
+          <p>Go to <strong>Kaggle → + Create → New Dataset</strong>, upload <code class="inline">scene_kaggle.zip</code> (Private), and click <strong>Create</strong>. Auto-unzip is handled automatically.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">02</span><h3>Import Notebook</h3></div>
+          <p>Click <strong>+ Create → Import Notebook</strong> and select <a href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/notebooks/kaggle_render.ipynb" target="_blank" rel="noreferrer"><code class="inline">notebooks/kaggle_render.ipynb</code> ↗</a>.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">03</span><h3>Attach Dataset Input</h3></div>
+          <p>Open <strong>Add Input → Your Work → Datasets</strong> and click <strong>+</strong> next to your job dataset. <em>(Before pushing to GitHub, also attach a dataset containing <code class="inline">pyproject.toml</code> and <code class="inline">src/</code>.)</em></p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">04</span><h3>Enable GPU T4×2 &amp; Internet</h3></div>
+          <p>Top menu → <strong>Settings</strong> → <strong>Accelerator: GPU T4 x2</strong> and <strong>Internet: On</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">05</span><h3>Run &amp; Download Output</h3></div>
+          <p>Click <strong>Run All</strong> (live terminal) or <strong>Save Version → Save &amp; Run All</strong> (background). Grab <code class="inline">render_final.mp4</code> and <code class="inline">ffprobe_report.json</code> from the <strong>Output</strong> tab.</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-colab" hidden id="tab-colab">
+        <div class="step">
+          <div class="step-top"><span class="step-id">01</span><h3>Pack Your Full Scene for Colab</h3></div>
+          <p>Use your animation's full frame range (example: 1,800 frames / 60 s @ 30 fps). For a quick smoke test before a long render, pass a smaller range like <code class="inline">1–240</code>.</p>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-colab-pack">powershell</span><button type="button" class="copy-btn" aria-label="Copy Colab pack command">Copy</button></div>
+            <pre id="cmd-colab-pack">python -m cloudrenderkit pack "scene.blend" -o scene_colab.zip `
+  --target colab --engine CYCLES --device CUDA `
+  --samples 64 --width 1920 --height 1080 `
+  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">02</span><h3>Upload to Google Drive Queue</h3></div>
+          <p>Place <code class="inline">scene_colab.zip</code> in <code class="inline">MyDrive/cloudrenderkit/queue/</code>. The notebook auto-creates <code class="inline">work/</code>, <code class="inline">output/</code>, and <code class="inline">cache/</code>.</p>
+          <img class="step-img" src="./assets/step-colab-drive.svg" width="880" height="210" alt="Google Drive queue and auto-resume diagram" loading="lazy" />
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">03</span><h3>Method A — Without CLI (1-Click Browser)</h3></div>
+          <p>Open <a href="https://colab.research.google.com/github/sanjaysureshv/cloudrenderkit/blob/main/notebooks/colab_render.ipynb" target="_blank" rel="noreferrer">colab_render.ipynb in Colab ↗</a> → <strong>Runtime → T4 GPU</strong> → <strong>Run all</strong> → allow Drive access.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">04</span><h3>Method B — With Official Colab CLI (Linux / macOS / WSL2)</h3></div>
+          <p id="txt-colab-cli"><strong>Windows 11:</strong> run this inside <strong>WSL2 (Ubuntu)</strong> — <code class="inline">google-colab-cli</code> does not run natively in PowerShell.</p>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-colab-cli">wsl2 (ubuntu)</span><button type="button" class="copy-btn" aria-label="Copy Colab CLI commands">Copy</button></div>
+            <pre id="cmd-colab-cli">wsl -d Ubuntu
+# then inside Ubuntu:
+pip install google-colab-cli
+colab run notebooks/colab_render.ipynb</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">05</span><h3>Live GPU &amp; Frame Progress</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>bash</span><button type="button" class="copy-btn" aria-label="Copy Colab progress command">Copy</button></div>
+            <pre>nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv && ls /content/drive/MyDrive/cloudrenderkit/work/&lt;job&gt;/frames/*.png 2>/dev/null | wc -l</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-agent" hidden id="tab-agent">
+        <div class="step">
+          <div class="step-top"><span class="step-id">01</span><h3>Download &amp; Load the Included Skill</h3></div>
+          <p>Download <code class="inline">SKILL.md</code> and place it in your agent's skills directory (for example <code class="inline">.agents/skills/cloudrenderkit/SKILL.md</code> or copy it from <code class="inline">skills/cloudrenderkit/SKILL.md</code>). Optional, but makes agents much sharper.</p>
+          <a class="btn primary" href="./assets/SKILL.md" download="SKILL.md">DOWNLOAD SKILL.MD ↓</a>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">02</span><h3>Optional — Connect Google's Official Colab MCP Server</h3></div>
+          <p>Works directly on <strong>Windows, macOS, and Linux</strong> (no WSL2 needed!). Lets your AI agent connect to a Colab session and run notebook cells for you. Requires Python, Git, and <code class="inline">uv</code> (<code class="inline">pip install uv</code>).</p>
+          <div class="code-wrap">
+            <div class="code-bar"><span>mcp config (json)</span><button type="button" class="copy-btn" aria-label="Copy Colab MCP config">Copy</button></div>
+            <pre>{
+  "mcpServers": {
+    "colab-proxy-mcp": {
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"],
+      "timeout": 30000
+    }
+  }
+}</pre>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.82rem; color: var(--dim);">Best combo: <strong>Kaggle CLI</strong> for fire-and-forget background <code class="inline">T4×2</code> jobs + <strong>Colab MCP</strong> for interactive <code class="inline">T4</code> runs right from your agent.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">03</span><h3>Run Everything From One Prompt</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span>prompt</span><button type="button" class="copy-btn" aria-label="Copy agent prompt">Copy</button></div>
+            <pre>Validate scene.blend, pack the full animation (frames 1-1800 at 30 fps, 1920x1080, 64 samples, Cycles CUDA) with music.mp3 at -14 LUFS for Kaggle T4x2, submit it, check status until complete, and fetch the MP4 into ./output.</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">04</span><h3>Preview Safely First</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-agent-dryrun">powershell</span><button type="button" class="copy-btn" aria-label="Copy dry-run submit command">Copy</button></div>
+            <pre id="cmd-agent-dryrun">python -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user &lt;user&gt; --dry-run</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-phone" hidden id="tab-phone">
+        <div class="step">
+          <div class="step-top"><span class="step-id">01</span><h3>No Termux Needed — Render Straight From Your Phone Browser</h3></div>
+          <p>Works on <strong>Android &amp; iPhone</strong> with zero terminal apps or local GPU. Your phone just triggers the notebook — <strong>Colab T4</strong> or <strong>Kaggle T4×2</strong> does all the heavy rendering and outputs a playable <code class="inline">.mp4</code>.</p>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">02</span><h3>No Termux · Method A — Google Colab (1-Click Notebook)</h3></div>
+          <p>1. Open the <strong>Google Drive</strong> app → create <code class="inline">MyDrive/cloudrenderkit/queue/</code> → upload your packed <code class="inline">job.zip</code>.<br />
+          2. Tap the button below in Chrome/Safari (enable <strong>Desktop site</strong> if menus look cramped).<br />
+          3. Tap <strong>Runtime → Change runtime type → T4 GPU → Save</strong>.<br />
+          4. Tap <strong>Runtime → Run all</strong> and allow Drive access.<br />
+          5. When finished, download your <code class="inline">.mp4</code> directly from <strong>Google Drive → <code class="inline">cloudrenderkit/output/</code></strong>.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <a class="btn primary" href="https://colab.research.google.com/github/sanjaysureshv/cloudrenderkit/blob/main/notebooks/colab_render.ipynb" target="_blank" rel="noreferrer">OPEN COLAB NOTEBOOK ↗</a>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">03</span><h3>No Termux · Method B — Kaggle T4×2 (Lock Your Phone Safely!)</h3></div>
+          <p>1. Open <strong>kaggle.com</strong> in your phone browser (enable <strong>Desktop site</strong>).<br />
+          2. Tap <strong>+ Create → New Dataset</strong> → upload your packed <code class="inline">job.zip</code> (Private) → tap <strong>Create</strong>.<br />
+          3. Download <code class="inline">kaggle_render.ipynb</code> below → tap <strong>+ Create → Import Notebook</strong> and select it.<br />
+          4. Under <strong>Add Input → Your Work → Datasets</strong>, attach your job dataset.<br />
+          5. Under <strong>Settings</strong>, set <strong>Accelerator → GPU T4 x2</strong> and <strong>Internet → On</strong>.<br />
+          6. Tap <strong>Save Version → Save &amp; Run All</strong> — now you can <strong>close the browser or lock your phone</strong>! Later download <code class="inline">render_final.mp4</code> from the <strong>Output</strong> tab.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <a class="btn" href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/notebooks/kaggle_render.ipynb" target="_blank" rel="noreferrer">GET KAGGLE NOTEBOOK ↗</a>
+            <a class="btn" href="https://www.kaggle.com/datasets" target="_blank" rel="noreferrer">OPEN KAGGLE DATASETS ↗</a>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">04</span><h3>Optional — Android CLI via Termux (Power Users)</h3></div>
+          <p>Only needed if you want to run <code class="inline">pack</code> / <code class="inline">submit</code> / <code class="inline">fetch</code> from a terminal on Android. Install <strong>Termux</strong> (from F-Droid), run <code class="inline">termux-setup-storage</code> once, put your <code class="inline">kaggle.json</code> in <code class="inline">~/.kaggle/</code>, and run everything right from your phone terminal:</p>
+          <div class="code-wrap">
+            <div class="code-bar"><span>termux (android)</span><button type="button" class="copy-btn" aria-label="Copy Termux commands">Copy</button></div>
+            <pre>pkg update && pkg install -y python git
+pip install "cloudrenderkit[kaggle] @ git+https://github.com/sanjaysureshv/cloudrenderkit.git"
+cloudrenderkit pack ~/storage/downloads/scene.blend -o job.zip --target kaggle --chunks 2
+cloudrenderkit submit job.zip --target kaggle --kaggle-user &lt;your-kaggle-user&gt;
+cloudrenderkit fetch &lt;your-kaggle-user&gt;/crk-run-job -o ~/storage/downloads/out</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-local" hidden id="tab-local">
+        <div class="step">
+          <div class="step-top"><span class="step-id">01</span><h3>Check Environment &amp; GPUs</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-local-doctor">powershell</span><button type="button" class="copy-btn" aria-label="Copy doctor commands">Copy</button></div>
+            <pre id="cmd-local-doctor">python -m cloudrenderkit doctor
+python -m cloudrenderkit gpu-check</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">02</span><h3>Render Locally (Multi-GPU + Resume)</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-local-render">powershell</span><button type="button" class="copy-btn" aria-label="Copy local render commands">Copy</button></div>
+            <pre id="cmd-local-render">python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1
+python -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dry-run</pre>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-top"><span class="step-id">03</span><h3>Stitch &amp; Master Manually</h3></div>
+          <div class="code-wrap">
+            <div class="code-bar"><span id="lbl-local-stitch">powershell</span><button type="button" class="copy-btn" aria-label="Copy stitch command">Copy</button></div>
+            <pre id="cmd-local-stitch">python -m cloudrenderkit stitch frames -o final.mp4 --fps 30 --audio soundtrack.wav --target-lufs -14 --probe</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENCHMARKS -->
+    <section id="benchmarks">
+      <div class="eyebrow">05 <span class="sep">//</span> BENCHMARKS</div>
+      <h2>Free cloud GPU benchmarks</h2>
+      <p class="section-desc">Smoke-test slice: <code class="inline">blender-4.0-splash.blend</code> · Cycles · <code class="inline">1280×720</code> · <code class="inline">32 samples</code> · <code class="inline">240 frames (10 s test slice)</code>. Measured entries only.</p>
+      <div class="table-wrap" role="region" aria-label="Free cloud GPU benchmarks" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Platform</th>
+              <th>Hardware</th>
+              <th>VRAM Used</th>
+              <th>GPU Util</th>
+              <th>Measured Speed</th>
+              <th>Est. 240f</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Google Colab</strong></td>
+              <td>1× Tesla T4 (15 GB)</td>
+              <td>1,051 MiB</td>
+              <td><strong style="color:#22c55e">100%</strong></td>
+              <td>~10 frames / ~5 min</td>
+              <td>~80–100 min</td>
+              <td>Early snapshot</td>
+            </tr>
+            <tr>
+              <td><strong>Kaggle</strong></td>
+              <td>2× Tesla T4 (2×15 GB)</td>
+              <td>Pending</td>
+              <td>Pending</td>
+              <td>Pending</td>
+              <td>Pending</td>
+              <td>In test</td>
+            </tr>
+            <tr>
+              <td><strong>Kaggle</strong></td>
+              <td>1× P100 (16 GB)</td>
+              <td>Pending</td>
+              <td>Pending</td>
+              <td>Pending</td>
+              <td>Pending</td>
+              <td>Pending</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CLOUD FIXES -->
+    <section id="fixes">
+      <div class="eyebrow">06 <span class="sep">//</span> HARDENED GUARDRAILS</div>
+      <h2>Real cloud GPU bugs already fixed</h2>
+      <p class="section-desc">Every fix below came from real Colab &amp; Kaggle test runs — zero silent CPU fallbacks.</p>
+      <div class="grid-3">
+        <div class="cell">
+          <div class="cell-tag"><span>FIXED</span><span class="idx">01</span></div>
+          <h3>Kaggle Auto-Unzip</h3>
+          <p>Reads both raw <code class="inline">.zip</code> files and extracted <code class="inline">/kaggle/input/</code> folders, copying into writable <code class="inline">/kaggle/working/</code>.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>FIXED</span><span class="idx">02</span></div>
+          <h3>Chrome SwiftShader Trap</h3>
+          <p>Installs Linux Vulkan/EGL libs, exports NVIDIA offload env vars, catches NVENC errors, and aborts on software WebGL.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>FIXED</span><span class="idx">03</span></div>
+          <h3>Headless EEVEE_NEXT</h3>
+          <p>Auto-switches headless Linux <code class="inline">EEVEE_NEXT</code> to <code class="inline">CYCLES</code> GPU with adaptive sampling + denoising and explicit CUDA/OptiX check.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>FIXED</span><span class="idx">04</span></div>
+          <h3>GPU Sanity Gate</h3>
+          <p><code class="inline">cloudrenderkit gpu-check</code> runs before Blender downloads so you never waste hours at <code class="inline">0% GPU</code>.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>FIXED</span><span class="idx">05</span></div>
+          <h3>Live Log Streaming</h3>
+          <p>Streams stdout line-by-line with <code class="inline">[chunk N gpu M]</code> prefixes — no silent buffering in Colab or Kaggle.</p>
+        </div>
+        <div class="cell">
+          <div class="cell-tag"><span>FIXED</span><span class="idx">06</span></div>
+          <h3>Instant Notebook Imports</h3>
+          <p>Prepends <code class="inline">src/</code> to <code class="inline">sys.path</code> and invalidates caches immediately so Drive/Kaggle installs never hit <code class="inline">ModuleNotFoundError</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="eyebrow">07 <span class="sep">//</span> FAQ &amp; TOS</div>
+      <h2>Common questions</h2>
+      <div class="faq-list">
+        <details open>
+          <summary>Do I need Blender or FFmpeg installed on my PC just to pack a job?</summary>
+          <p>No. <code class="inline">cloudrenderkit pack</code>, <code class="inline">inspect</code>, <code class="inline">split</code>, and <code class="inline">submit</code> run on pure Python 3.10+ with zero third-party core dependencies. Blender and FFmpeg are installed automatically inside Colab and Kaggle.</p>
+        </details>
+        <details>
+          <summary>Can I render a full animation — or just a short slice to test?</summary>
+          <p>Yes to both. CloudRenderKit is built for <strong>full animations</strong> of any length (e.g., <code class="inline">--frame-start 1 --frame-end 1800 --fps 30</code> split across multiple chunks with auto-resume). You can also pass a shorter range like <code class="inline">1–240</code> (10 s) anytime for a fast smoke test, or a middle range like <code class="inline">481–720</code>. FFmpeg uses <code class="inline">-start_number</code> and <code class="inline">-shortest</code> cleanly.</p>
+        </details>
+        <details>
+          <summary>What happens if Colab disconnects or Kaggle stops mid-render?</summary>
+          <p>No progress is lost. Every finished frame is checked for PNG integrity (<code class="inline">IHDR</code> + <code class="inline">IEND</code>). Re-running with <code class="inline">RESUME = True</code> skips valid frames, deletes corrupt tails, and resumes from the exact missing frame.</p>
+        </details>
+        <details>
+          <summary>Why did Kaggle auto-unzip my .zip dataset — will it break?</summary>
+          <p>No. <code class="inline">find_kaggle_job()</code> detects both raw <code class="inline">.zip</code> files and already-extracted <code class="inline">job.json</code> folders, copying them into writable <code class="inline">/kaggle/working/</code> automatically.</p>
+        </details>
+        <details>
+          <summary>Can I include external textures, fonts, or background music?</summary>
+          <p>Yes. Pack external Blender assets with <code class="inline">File → External Data → Pack Resources</code> (or <code class="inline">--pack</code> locally), and attach audio with <code class="inline">--audio soundtrack.wav --target-lufs -14</code> for two-pass EBU R128 normalization.</p>
+        </details>
+        <details>
+          <summary>Can I render videos from my phone (Android or iPhone)?</summary>
+          <p>Yes — your phone acts as the lightweight remote control while Kaggle <code class="inline">T4×2</code> or Colab <code class="inline">T4</code> does all the heavy rendering. Use the <strong>Phone (Mobile)</strong> tab above for browser-only (Android/iPhone) and <strong>Termux CLI</strong> (Android) steps.</p>
+        </details>
+        <details>
+          <summary>What final output format do I get?</summary>
+          <p>A delivery-ready <code class="inline">.mp4</code> video (<code class="inline">libx264</code>, <code class="inline">-crf 16</code>, <code class="inline">yuv420p</code>, <code class="inline">+faststart</code>, AAC <code class="inline">192k</code> at <code class="inline">-14 LUFS</code>) plus PNG frames and <code class="inline">ffprobe_report.json</code>.</p>
+        </details>
+        <details>
+          <summary>Does this abuse GitHub Actions, Colab, or Kaggle?</summary>
+          <p>No. GitHub Actions runs lint and unit tests only (never rendering). Both cloud notebooks stay strictly within official free-tier APIs and quotas — zero keep-alive scripts, zero multi-account rotation.</p>
+        </details>
+        <details>
+          <summary>How do I host this page on GitHub Pages?</summary>
+          <p>Repo <strong>Settings → Pages</strong> → <strong>Deploy from branch</strong> (<code class="inline">main</code>, <code class="inline">/docs</code>) → <code class="inline">https://sanjaysureshv.github.io/cloudrenderkit/site/</code>.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="container">
+    <span>cloudrenderkit · MIT License</span>
+    <span>
+      <a href="https://github.com/sanjaysureshv/cloudrenderkit" target="_blank" rel="noreferrer">GitHub</a> /
+      <a href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noreferrer">Architecture</a> /
+      <a href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noreferrer">Troubleshooting</a> /
+      <a href="https://github.com/sanjaysureshv/cloudrenderkit/blob/main/docs/BENCHMARKS.md" target="_blank" rel="noreferrer">Benchmarks</a>
+    </span>
+  </footer>
+</div>
+
+<script src="./topography.js"></script>
+<script>
+  // === OS Command Switcher (updates only steps that differ by OS) ===
+  const osData = {
+    win: {
+      lbl: "powershell",
+      install: 'git clone https://github.com/sanjaysureshv/cloudrenderkit.git\ncd cloudrenderkit\npython -m pip install -e ".[kaggle]"',
+      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong> and save it to <code class="inline">C:\\Users\\&lt;you&gt;\\.kaggle\\kaggle.json</code>.',
+      kagglePack: 'python -m cloudrenderkit pack "scene.blend" -o scene_kaggle.zip `\n  --target kaggle --engine CYCLES --device CUDA `\n  --samples 64 --width 1920 --height 1080 `\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 `\n  --audio soundtrack.wav --target-lufs -14',
+      kaggleSubmit: 'python -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
+      colabPack: 'python -m cloudrenderkit pack "scene.blend" -o scene_colab.zip `\n  --target colab --engine CYCLES --device CUDA `\n  --samples 64 --width 1920 --height 1080 `\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
+      colabCliLbl: "wsl2 (ubuntu)",
+      colabCliTxt: '<strong>Windows 11:</strong> run this inside <strong>WSL2 (Ubuntu)</strong> — <code class="inline">google-colab-cli</code> does not run natively in PowerShell.',
+      colabCli: 'wsl -d Ubuntu\n# then inside Ubuntu:\npip install google-colab-cli\ncolab run notebooks/colab_render.ipynb',
+      py: "python",
+    },
+    mac: {
+      lbl: "zsh (macos)",
+      install: 'git clone https://github.com/sanjaysureshv/cloudrenderkit.git\ncd cloudrenderkit\npython3 -m pip install -e ".[kaggle]"',
+      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong>, move it to <code class="inline">~/.kaggle/kaggle.json</code>, and run <code class="inline">chmod 600 ~/.kaggle/kaggle.json</code>.',
+      kagglePack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_kaggle.zip \\\n  --target kaggle --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \\\n  --audio soundtrack.wav --target-lufs -14',
+      kaggleSubmit: 'python3 -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython3 -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython3 -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
+      colabPack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_colab.zip \\\n  --target colab --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
+      colabCliLbl: "zsh (macos)",
+      colabCliTxt: '<strong>macOS:</strong> <code class="inline">google-colab-cli</code> runs natively in Terminal.',
+      colabCli: 'pip3 install google-colab-cli\ncolab run notebooks/colab_render.ipynb',
+      py: "python3",
+    },
+    linux: {
+      lbl: "bash (linux)",
+      install: 'git clone https://github.com/sanjaysureshv/cloudrenderkit.git\ncd cloudrenderkit\npython3 -m pip install -e ".[kaggle]"',
+      tokenHtml: 'Download <code class="inline">kaggle.json</code> from <strong>Kaggle → Settings → API → Create New Token</strong>, move it to <code class="inline">~/.kaggle/kaggle.json</code>, and run <code class="inline">chmod 600 ~/.kaggle/kaggle.json</code>.',
+      kagglePack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_kaggle.zip \\\n  --target kaggle --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \\\n  --audio soundtrack.wav --target-lufs -14',
+      kaggleSubmit: 'python3 -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <your-kaggle-user>\npython3 -m cloudrenderkit kaggle-status <your-kaggle-user>/crk-run-scene-kaggle\npython3 -m cloudrenderkit fetch <your-kaggle-user>/crk-run-scene-kaggle -o output',
+      colabPack: 'python3 -m cloudrenderkit pack ~/scene.blend -o scene_colab.zip \\\n  --target colab --engine CYCLES --device CUDA \\\n  --samples 64 --width 1920 --height 1080 \\\n  --fps 30 --frame-start 1 --frame-end 1800 --chunks 1',
+      colabCliLbl: "bash (linux)",
+      colabCliTxt: '<strong>Linux:</strong> <code class="inline">google-colab-cli</code> runs natively in your shell.',
+      colabCli: 'pip3 install google-colab-cli\ncolab run notebooks/colab_render.ipynb',
+      py: "python3",
+    },
+  };
+
+  const osBtns = document.querySelectorAll(".os-btn");
+  osBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cfg = osData[btn.dataset.os];
+      if (!cfg) return;
+      osBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      document.getElementById("lbl-kaggle-install").textContent = cfg.lbl;
+      document.getElementById("cmd-kaggle-install").textContent = cfg.install;
+      document.getElementById("txt-kaggle-token").innerHTML = cfg.tokenHtml;
+      document.getElementById("lbl-kaggle-pack").textContent = cfg.lbl;
+      document.getElementById("cmd-kaggle-pack").textContent = cfg.kagglePack;
+      document.getElementById("lbl-kaggle-submit").textContent = cfg.lbl;
+      document.getElementById("cmd-kaggle-submit").textContent = cfg.kaggleSubmit;
+      document.getElementById("lbl-colab-pack").textContent = cfg.lbl;
+      document.getElementById("cmd-colab-pack").textContent = cfg.colabPack;
+      document.getElementById("lbl-colab-cli").textContent = cfg.colabCliLbl;
+      document.getElementById("txt-colab-cli").innerHTML = cfg.colabCliTxt;
+      document.getElementById("cmd-colab-cli").textContent = cfg.colabCli;
+      document.getElementById("lbl-agent-dryrun").textContent = cfg.lbl;
+      document.getElementById("cmd-agent-dryrun").textContent = `${cfg.py} -m cloudrenderkit submit scene_kaggle.zip --target kaggle --kaggle-user <user> --dry-run`;
+      document.getElementById("lbl-local-doctor").textContent = cfg.lbl;
+      document.getElementById("cmd-local-doctor").textContent = `${cfg.py} -m cloudrenderkit doctor\n${cfg.py} -m cloudrenderkit gpu-check`;
+      document.getElementById("lbl-local-render").textContent = cfg.lbl;
+      document.getElementById("cmd-local-render").textContent = `${cfg.py} -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1\n${cfg.py} -m cloudrenderkit render local scene_kaggle.zip -o frames --gpus 0,1 --dry-run`;
+      document.getElementById("lbl-local-stitch").textContent = cfg.lbl;
+      document.getElementById("cmd-local-stitch").textContent = `${cfg.py} -m cloudrenderkit stitch frames -o final.mp4 --fps 30 --audio soundtrack.wav --target-lufs -14 --probe`;
+    });
+  });
+
+  // === UI Tabs (with ARIA + roving tabindex + arrow key navigation) ===
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
+  function activateTab(btn, moveFocus) {
+    const target = btn.dataset.tab;
+    tabBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", String(active));
+      b.tabIndex = active ? 0 : -1;
+    });
+    tabPanels.forEach((p) => {
+      const active = p.id === "tab-" + target;
+      p.classList.toggle("active", active);
+      p.hidden = !active;
+    });
+    if (moveFocus) btn.focus();
+  }
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => activateTab(btn, false));
+    btn.addEventListener("keydown", (e) => {
+      let next = -1;
+      if (e.key === "ArrowRight") next = (idx + 1) % tabBtns.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabBtns.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        activateTab(tabBtns[next], true);
+      }
+    });
+  });
+
+  // === Copy buttons (Clipboard API + textarea execCommand fallback for http:// & file://) ===
+  function fallbackCopyText(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    const prevFocus = document.activeElement;
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    if (prevFocus && typeof prevFocus.focus === "function") prevFocus.focus();
+    return ok;
+  }
+  function selectNodeText(el) {
+    const sel = window.getSelection();
+    if (!sel) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    const orig = btn.textContent;
+    let timer = 0;
+    btn.addEventListener("click", async () => {
+      const pre = btn.closest(".code-wrap").querySelector("pre");
+      const text = pre.textContent;
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch {
+          copied = fallbackCopyText(text);
+        }
+      } else {
+        copied = fallbackCopyText(text);
+      }
+      clearTimeout(timer);
+      if (copied) {
+        btn.textContent = "COPIED";
+        btn.classList.add("copied");
+      } else {
+        selectNodeText(pre);
+        btn.textContent = "SELECTED";
+        btn.classList.remove("copied");
+      }
+      timer = setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, copied ? 1400 : 1800);
+    });
+  });
+
+  // === Mount Topography WebGL2 Shader with exact user configuration ===
+  const topoStatus = document.getElementById("topo-status");
+  const topoHint = document.getElementById("topo-hint");
+  const topoDot = document.getElementById("topo-dot");
+  const setTopoStatus = (mode) => {
+    if (!topoStatus || !topoHint || !topoDot) return;
+    if (mode === "webgl2") {
+      topoStatus.textContent = "TOPOGRAPHY: WEBGL2";
+      topoHint.textContent = "HOVER: TRACE · CLICK: PEAK";
+      topoDot.classList.remove("fallback");
+    } else {
+      topoStatus.textContent = "TOPOGRAPHY: STATIC";
+      topoHint.textContent = "WEBGL2 FALLBACK";
+      topoDot.classList.add("fallback");
+    }
+  };
+  if (typeof window.mountTopography === "function") {
+    const topo = window.mountTopography(document.getElementById("topography-bg"), {
+      color: "#f97316",
+      lineCount: 22,
+      lineWidth: 1.2,
+      elevation: 1,
+      foreground: 1,
+      tilt: 32,
+      speed: 0.25,
+      direction: "forward",
+      glow: 0.25,
+      depthOfField: 0.4,
+      fog: 0.58,
+      hoverEffect: "trace",
+      clickEffect: "peak",
+      majorLines: true,
+      scale: 1,
+      detail: 0.31,
+      morph: 0.2,
+      brightness: 1,
+      markers: "none",
+      glitch: 0,
+      opacity: 1,
+      mouseInteraction: true,
+      mouseRadius: 1,
+      mouseStrength: 0.45,
+      trail: 0.3,
+      parallax: 0.5,
+      intro: true,
+      lightMode: false,
+      onStatus: setTopoStatus,
+    });
+    if (!topo) setTopoStatus("fallback");
+  } else {
+    setTopoStatus("fallback");
+  }
+</script>
+
+</body>
+</html>
