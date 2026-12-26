@@ -18,11 +18,11 @@ Use this skill whenever the user wants to render, pack, split, resume, or stitch
 ## Standard Workflow (Always Prefer CLI & `--dry-run` First)
 1. **Check environment / GPU:** `python -m cloudrenderkit doctor` (checks `blender`, `ffmpeg`, `ffprobe`, `node`, `npm`, `npx`, `hyperframes`, `manim`, `kaggle`, `colab`, `nvidia-smi`, `git`) and `python -m cloudrenderkit gpu-check` when rendering locally on GPU.
 2. **Validate scene:** `python -m cloudrenderkit validate <source>`
-3. **Pack full animation bundle** (example: 60 s / 1,800 frames @ 30 fps; use `1–240` for a quick smoke test):
+3. **Pack your full animation bundle (any length — replace `1`–`1800` with your scene's actual frame range):**
    ```bash
    python -m cloudrenderkit pack <source> -o job.zip \
      --target kaggle --fps 30 --frame-start 1 --frame-end 1800 --chunks 2 \
-     [--engine CYCLES] [--device CUDA] [--samples 64] [--width 1920 --height 1080] \
+     [--engine CYCLES] [--device AUTO] [--samples 64] [--width 1920 --height 1080] \
      [--frame-step 1] [--audio music.mp3 --target-lufs -14] [--entry-symbol MyScene] [--pack]
    ```
 4. **Inspect & verify chunk split:**

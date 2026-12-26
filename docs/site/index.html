@@ -949,7 +949,7 @@ python -m pip install -e ".[kaggle]"</pre>
         </div>
         <div class="step">
           <div class="step-top"><span class="step-id">03</span><h3>Pack Your Full Scene (Split Across T4×2)</h3></div>
-          <p>Pass your scene's complete frame range (example below: 1,800 frames / 60 s @ 30 fps split evenly across 2 GPUs). <em>Tip: use a shorter range like <code class="inline">1–240</code> first whenever you want a quick test run.</em></p>
+          <p>Pass your scene's complete frame range — <strong>no duration limit</strong> (replace <code class="inline">1</code>–<code class="inline">1800</code> below with your own start/end frames, or use a shorter range like <code class="inline">1–240</code> for a quick test run).</p>
           <div class="code-wrap">
             <div class="code-bar"><span id="lbl-kaggle-pack">powershell</span><button type="button" class="copy-btn" aria-label="Copy Kaggle pack command">Copy</button></div>
             <pre id="cmd-kaggle-pack">python -m cloudrenderkit pack "scene.blend" -o scene_kaggle.zip `
@@ -1008,7 +1008,7 @@ python -m cloudrenderkit fetch &lt;your-kaggle-user&gt;/crk-run-scene-kaggle -o 
       <div class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-colab" hidden id="tab-colab">
         <div class="step">
           <div class="step-top"><span class="step-id">01</span><h3>Pack Your Full Scene for Colab</h3></div>
-          <p>Use your animation's full frame range (example: 1,800 frames / 60 s @ 30 fps). For a quick smoke test before a long render, pass a smaller range like <code class="inline">1–240</code>.</p>
+          <p>Use your animation's full frame range — <strong>no duration limit</strong> (replace <code class="inline">1</code>–<code class="inline">1800</code> below with your scene's actual start/end frames, or use a smaller range like <code class="inline">1–240</code> for a quick smoke test).</p>
           <div class="code-wrap">
             <div class="code-bar"><span id="lbl-colab-pack">powershell</span><button type="button" class="copy-btn" aria-label="Copy Colab pack command">Copy</button></div>
             <pre id="cmd-colab-pack">python -m cloudrenderkit pack "scene.blend" -o scene_colab.zip `

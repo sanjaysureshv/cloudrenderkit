@@ -68,16 +68,16 @@ cloudrenderkit doctor
 
 ### 2. Pack a scene
 
-**Blender (`.blend`, full 60 s / 1,800 frames @ 30 fps):**
+**Blender (`.blend`, any length — replace `1`–`1800` with your scene's actual frame range):**
 ```bash
 cloudrenderkit validate scene.blend
 cloudrenderkit pack scene.blend -o scene_kaggle.zip \
-  --target kaggle --engine CYCLES --device CUDA --samples 64 \
+  --target kaggle --engine CYCLES --device AUTO --samples 64 \
   --width 1920 --height 1080 --fps 30 \
   --frame-start 1 --frame-end 1800 --chunks 2 \
   --audio soundtrack.wav --target-lufs -14 --pack
 ```
-*(Pass a shorter range such as `--frame-start 1 --frame-end 240` anytime for a quick smoke test.)*
+*(There is **no duration limit** — pass whatever `--frame-start` and `--frame-end` your scene has, from a 10 s test to a full multi-minute animation.)*
 
 **Three.js / HyperFrames (`comp/`):**
 ```bash
