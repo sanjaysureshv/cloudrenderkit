@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="CloudRenderKit — Free hybrid local and cloud batch rendering toolkit" width="100%" />
+  <img src="docs/assets/banner.jpg" alt="CloudRenderKit — Free hybrid local and cloud batch rendering toolkit" width="75%" />
 </p>
 
 <p align="center">
